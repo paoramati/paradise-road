@@ -41,7 +41,7 @@ const speed = async (page) => Number(await page.locator("#speed").textContent())
 test("title screen shows the name, controls and a Play button", async (t) => {
   const { page } = await open(t);
   const text = await page.locator("#msg").innerText();
-  assert.match(text, /Alpha Road/);
+  assert.match(text, /Paradise Road/);
   assert.match(text, /arrow/i);
   assert.equal(await page.locator("#play").isVisible(), true);
 });
@@ -368,6 +368,17 @@ for (const [name, size] of Object.entries(SIZES)) {
         assert.equal(overlap, false, "a touch button covers the speed readout or the map");
       }
     }
+    const meter = (await boxes("#boost"))[0], num = (await boxes(".speed"))[0];
+    assert.ok(meter.width > 60 && meter.height > 8, "the boost meter is big enough to read");
+    assert.ok(meter.left >= 0 && meter.right <= size.width && meter.top >= 0 && meter.bottom <= size.height, "the boost meter is on screen");
+    assert.equal(meter.top >= num.bottom - 1 || meter.bottom <= num.top + 1, true, "the boost meter sits clear of the speed");
+    if (process.env.SHOTDIR) {
+      const k = await fingers(page, context, ['[data-act="up"]', '[data-act="boost"]']);
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: `${process.env.SHOTDIR}/t6-touch-boost-${name.replace(" ", "-")}.png` });
+      await k.end();
+      await page.waitForTimeout(300);
+    }
     // Several fingers at once: accelerate, steer right and boost.
     const f = await fingers(page, context, ['[data-act="up"]', '[data-act="right"]', '[data-act="boost"]']);
     await page.waitForTimeout(1500);
@@ -405,4 +416,65 @@ test("letting go of every finger stops the touch input", async (t) => {
   await f.end();
   await page.waitForTimeout(2500);
   assert.ok((await speed(page)) < top);
+});
+
+// ---- Drift and boost ----
+
+const meterOf = async (page) => Number(await page.locator("#boost").getAttribute("data-meter"));
+
+test("the boost meter shows on screen, clear of the speed and the map", async (t) => {
+  const { page } = await open(t);
+  await page.locator("#play").click();
+  const boxes = async (sel) => page.locator(sel).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+  const [m] = await boxes("#boost .boost-bar"), [n] = await boxes(".speed b"), [map] = await boxes("#minimap");
+  assert.ok(m.width > 100 && m.height >= 10);
+  assert.equal(m.top >= n.bottom - 1, true, "meter under the speed");
+  assert.equal(m.left < map.right && m.right > map.left && m.top < map.bottom && m.bottom > map.top, false);
+});
+
+test("boost button (Shift) spends the meter and makes the car much faster", async (t) => {
+  const plain = await open(t), fast = await open(t);
+  for (const p of [plain, fast]) await p.page.locator("#play").click();
+  const before = await meterOf(fast.page);
+  await plain.page.keyboard.down("ArrowUp");
+  await fast.page.keyboard.down("ArrowUp");
+  await fast.page.keyboard.down("Shift");
+  await fast.page.waitForTimeout(1800);
+  const a = await speed(plain.page), b = await speed(fast.page);
+  assert.ok(b > a * 1.2, `boosted ${b} vs ${a}`);
+  assert.ok((await meterOf(fast.page)) < before, "boost should spend the meter");
+  if (process.env.SHOTDIR) await fast.page.screenshot({ path: `${process.env.SHOTDIR}/t6-boost-flame.png` });
+  assert.deepEqual([...plain.errors, ...fast.errors], []);
+});
+
+test("boosting off the road runs cleanly", async (t) => {
+  const { page, errors } = await open(t);
+  await page.locator("#play").click();
+  await page.keyboard.down("ArrowUp");
+  await page.waitForTimeout(1200);
+  await page.keyboard.down("ArrowLeft");
+  await page.waitForTimeout(450);
+  await page.keyboard.up("ArrowLeft");
+  await page.waitForTimeout(700);
+  await page.keyboard.down("Shift");
+  await page.waitForTimeout(700);
+  await page.keyboard.down("ArrowRight");
+  await page.waitForTimeout(900);
+  if (process.env.SHOTDIR) await page.screenshot({ path: `${process.env.SHOTDIR}/t6-burn-trail.png` });
+  assert.deepEqual(errors, []);
+});
+
+test("holding drift and steering fills the meter and leaves skid marks", async (t) => {
+  const { page, errors } = await open(t);
+  await page.locator("#play").click();
+  await page.keyboard.down("ArrowUp");
+  await page.waitForTimeout(2500);
+  const before = await meterOf(page);
+  await page.keyboard.down("ArrowRight");
+  await page.keyboard.down(" ");
+  await page.waitForTimeout(1500);
+  if (process.env.SHOTDIR) await page.screenshot({ path: `${process.env.SHOTDIR}/t6-drift-skids.png` });
+  await page.waitForTimeout(500);
+  assert.ok((await meterOf(page)) > before + 0.1, "drifting should fill the meter quickly");
+  assert.deepEqual(errors, []);
 });

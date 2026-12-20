@@ -22,9 +22,6 @@ export const LANES = {
   barrierHalfWidth: 1.2,
 };
 
-/** Where the car starts: this lane on the inside half of the road, facing along it. */
-export const START = { t: 0, lane: 2 };
-
 /** A point on the middle of Alpha Road. `t` goes round the oval, 0 = east, clockwise on screen. */
 export function alphaPoint(t: number): [number, number] {
   return [
@@ -78,6 +75,14 @@ export const CITY = {
   blockW: sc(160),
   blockH: sc(150),
   streetHalfWidth: 7,
+};
+
+// TWEAK ME: where the car starts. This is the middle of the city, halfway along a block, in
+// the left lane of the street that runs straight across it. Heading 0 faces east.
+export const START = {
+  x: CITY.x0 + CITY.blockW * 2.5,
+  y: CITY.y0 + CITY.blockH * 3 - CITY.streetHalfWidth / 2,
+  heading: 0,
 };
 
 /** A hand-drawn road: the middle of it goes smoothly through these points. */

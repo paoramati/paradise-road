@@ -1,4 +1,4 @@
-# Speed Racer: instructions for Claude
+# Paradise Road: instructions for Claude
 
 This is one of Zenon's games. His dad, Brandon, owns the repo. Assume Brandon is at the keyboard: he is a developer, so talk to him as one. When Zenon takes over, use the `zenon` skill (`/zenon`), which holds his way of working. If Brandon asks to set up a new game, follow `NEW-GAME.md`.
 
@@ -27,7 +27,7 @@ This is one of Zenon's games. His dad, Brandon, owns the repo. Assume Brandon is
 
 ### Issue tracker
 
-GitHub Issues on `paoramati/speed-racer`, publicly visible: keep personal details about Zenon out of them. See `docs/agents/issue-tracker.md`.
+GitHub Issues on `paoramati/paradise-road`, publicly visible: keep personal details about Zenon out of them. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

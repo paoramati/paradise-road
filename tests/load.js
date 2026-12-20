@@ -26,6 +26,7 @@ async function loadInput() {
 }
 async function loadCamera() { return server.ssrLoadModule("/src/camera/camera.ts"); }
 async function loadGround() { return server.ssrLoadModule("/src/render/ground.ts"); }
+async function loadSkids() { return server.ssrLoadModule("/src/render/skids.ts"); }
 async function loadRender() { return server.ssrLoadModule("/src/render/topdown.ts"); }
 const close = () => server?.close();
-module.exports = { loadInput, loadSim, loadCamera, loadGround, loadRender, close };
+module.exports = { loadInput, loadSim, loadCamera, loadGround, loadRender, loadSkids, close };
