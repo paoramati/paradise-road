@@ -24,6 +24,6 @@ export function ui() {
   $("msg").hidden = game.playing;
   const paused = game.started && !game.playing;
   $("msg").classList.toggle("paused", paused);
-  $("title").textContent = paused ? "Paused" : "Alpha Road";
+  $("title").textContent = paused ? "Paused" : "Paradise Road";
   $("play").textContent = paused ? "Resume" : "Play";
 }

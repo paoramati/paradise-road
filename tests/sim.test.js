@@ -114,11 +114,6 @@ test("a flat-out lap of Alpha Road takes 2.5 to 3 minutes", () => {
   assert.ok(lap >= 150 && lap <= 180, lap);
 });
 
-test("the car starts on Alpha Road", () => {
-  const w = S.createWorld();
-  assert.equal(w.map.surfaceAt(w.cars[0].x, w.cars[0].y), "road");
-});
-
 test("the camera looks ahead of the car, reads the world, and keeps north up", async () => {
   const cam = await loadCamera();
   const w = flat("road");
@@ -375,8 +370,9 @@ test("Alpha Road has a central barrier with gaps at junctions and U-turns", () =
 test("Alpha Road's curves can be taken flat-out", () => {
   const w = S.createWorld();
   const car = w.cars[0];
+  Object.assign(car, S.alphaStart(0, 2));
   const line = S.alphaRoad().centreLine;
-  const dir = -1; // the car starts going against the way the angle counts up
+  const dir = -1; // it sets off against the way the angle counts up
   let off = 0, steps = 0;
   const lapSeconds = S.alphaRoadLength() / S.TUNING.topSpeed;
   // Follow the road like a driver: aim at a point on the lane a little way ahead.
@@ -393,15 +389,20 @@ test("Alpha Road's curves can be taken flat-out", () => {
   assert.ok(line.length > 100);
 });
 
-test("the car starts in a lane of Alpha Road, facing the way that lane goes", () => {
+test("the car starts on a city street, in the left lane, with clear road ahead", () => {
   const w = S.createWorld();
   const car = w.cars[0];
-  const lane = S.alphaLane(car.x, car.y);
-  assert.equal(w.map.surfaceAt(car.x, car.y), "road");
-  assert.ok(lane.lane >= 1 && lane.lane <= 3, "lane " + lane.lane);
-  assert.ok(lane.centred, "should sit in the middle of its lane");
-  const dx = Math.cos(car.heading), dy = Math.sin(car.heading);
-  assert.ok(dx * lane.forwardX + dy * lane.forwardY > 0.99, "not facing along the lane");
+  assert.equal(w.map.regionAt(car.x, car.y), "city");
+  const fx = Math.cos(car.heading), fy = Math.sin(car.heading);
+  for (let d = -5; d <= 300; d += 5)
+    assert.equal(w.map.surfaceAt(car.x + fx * d, car.y + fy * d), "road", `no road ${d} m ahead`);
+  // Keeping left: the road ends sooner on the car's left than on its right.
+  const edge = (side) => {
+    let d = 0;
+    while (w.map.surfaceAt(car.x - fy * d * side, car.y + fx * d * side) === "road") d += 0.1;
+    return d;
+  };
+  assert.ok(edge(-1) > 1.5 && edge(-1) < edge(1), `left ${edge(-1)}, right ${edge(1)}`);
 });
 
 // ---- Drift and boost ----
@@ -448,6 +449,35 @@ test("a drift that starts from a slow corner exit still fills the meter", () => 
   const w = cruising(0, 20);
   drive(w, 4, { throttle: 1, drift: true, steer: 1 });
   assert.ok(w.cars[0].boostMeter > T().boostRecharge * 4 * 3);
+});
+
+test("a drift goes properly side-on, keeps its speed, and drives straight out again", () => {
+  const slip = (car) => {
+    const a = car.heading - Math.atan2(car.vy, car.vx);
+    return Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+  };
+  for (const speed of [20, 35, 55]) {
+    const w = cruising(0, speed);
+    const car = w.cars[0];
+    drive(w, 1, { throttle: 1, drift: true, steer: 1 });
+    assert.ok(slip(car) > T().driftAngle * 0.9, `only ${slip(car)} side-on from ${speed}`);
+    drive(w, 5, { throttle: 1, drift: true, steer: 1 });
+    assert.ok(slip(car) <= T().driftAngle + 0.1, "should hold the angle, not spin");
+    const before = speedOf(car);
+    drive(w, 0.6, { throttle: 1 });
+    assert.ok(slip(car) < 0.1, "should straighten up");
+    assert.ok(speedOf(car) > before * 0.95, `kept ${speedOf(car)} of ${before}`);
+  }
+});
+
+test("a half-pushed stick still gives a clear drift, smaller than a full one", () => {
+  const side = (steer) => {
+    const w = cruising(0);
+    drive(w, 1.5, { throttle: 1, drift: true, steer });
+    return sideways(w.cars[0]) / speedOf(w.cars[0]);
+  };
+  assert.ok(side(0.4) > 0.35, "sideways share " + side(0.4));
+  assert.ok(side(0.4) < side(1));
 });
 
 test("holding drift in a straight line earns nothing beyond the slow recharge", () => {
@@ -738,6 +768,35 @@ test("boosting over grass leaves a burn trail, but not on road, on pavement or w
   assert.equal(burns("road", "countryside", true), 0);
   assert.equal(burns("grass", "city", true), 0);
   assert.equal(burns("grass", "countryside", true, 5000), S.TUNING.burnMarks);
+});
+
+test("a burn trail draws its scorch and flames, and the flames go out", async () => {
+  const K = await loadSkids();
+  const w = S.createWorld();
+  w.map = { surfaceAt: () => "grass", regionAt: () => "countryside" };
+  const car = w.cars[0];
+  const skids = K.createSkids();
+  car.boosting = true;
+  for (let d = 0; d < 30; d++) {
+    car.x += 1;
+    K.recordSkids(skids, w);
+  }
+  const drawn = () => {
+    const seen = { strokes: 0, flames: 0 };
+    const cx = new Proxy({}, {
+      get: (_, name) => (...a) => {
+        assert.ok(a.every((n) => Number.isFinite(n)), `${String(name)} got ${a}`);
+        if (name === "stroke") seen.strokes++;
+        if (name === "quadraticCurveTo") seen.flames++;
+      },
+      set: () => true,
+    });
+    K.drawSkids({ cx, world: w, camera: { car: 0, x: car.x, y: car.y, leadX: 0, leadY: 0, zoom: 7 }, width: 960, height: 600, skids });
+    return seen;
+  };
+  assert.ok(drawn().flames > 20);
+  w.time += S.TUNING.burnGlow + 0.1;
+  assert.deepEqual(drawn(), { strokes: 1, flames: 0 }, "only the scorch mark should be left");
 });
 
 test("there is a limit on how many skid marks are kept", async () => {

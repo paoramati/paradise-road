@@ -41,7 +41,7 @@ const speed = async (page) => Number(await page.locator("#speed").textContent())
 test("title screen shows the name, controls and a Play button", async (t) => {
   const { page } = await open(t);
   const text = await page.locator("#msg").innerText();
-  assert.match(text, /Alpha Road/);
+  assert.match(text, /Paradise Road/);
   assert.match(text, /arrow/i);
   assert.equal(await page.locator("#play").isVisible(), true);
 });
@@ -379,8 +379,8 @@ for (const [name, size] of Object.entries(SIZES)) {
     }
     // Several fingers at once: accelerate, steer right and boost.
     const f = await fingers(page, context, ['[data-act="up"]', '[data-act="right"]', '[data-act="boost"]']);
-    await page.waitForTimeout(1500);
-    assert.ok((await speed(page)) > 10, "accelerate works while other fingers are down");
+    // Catch the speed as it rises: the car starts in the city, so it soon meets a building.
+    await page.waitForFunction(() => Number(document.querySelector("#speed").textContent) > 10, null, { timeout: 3000 });
     await f.end();
     if (process.env.SHOTDIR) {
       const g = await fingers(page, context, ['[data-act="up"]', '[data-act="left"]']);
@@ -445,7 +445,7 @@ test("boost button (Shift) spends the meter and makes the car much faster", asyn
   assert.deepEqual([...plain.errors, ...fast.errors], []);
 });
 
-test("boosting across grass runs cleanly", async (t) => {
+test("boosting off the road runs cleanly", async (t) => {
   const { page, errors } = await open(t);
   await page.locator("#play").click();
   await page.keyboard.down("ArrowUp");

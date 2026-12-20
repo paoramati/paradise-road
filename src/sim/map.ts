@@ -67,7 +67,7 @@ export function alphaLanePoint(x: number, y: number, metres: number, offset?: nu
   return { x: a * Math.cos(t2) + (nx / n) * offset, y: b * Math.sin(t2) + (ny / n) * offset };
 }
 
-/** Where the car starts: on this lane of the inside half of Alpha Road, facing along it. */
+/** A place to put a car on Alpha Road: in this lane of the inside half, facing along it. */
 export function alphaStart(t: number, lane: number) {
   const offset = -(LANES.barrierHalfWidth + (lane - 0.5) * LANES.width);
   const nx = Math.cos(t) / a;

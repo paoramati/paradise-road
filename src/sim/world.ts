@@ -3,18 +3,17 @@ import { START } from "../data/map";
 import type { Controls, World } from "../types";
 import { createCar, stepCar } from "./car";
 import { crashStep } from "./crash";
-import { alphaStart, createMap } from "./map";
+import { createMap } from "./map";
 
 /** The simulation always moves in steps this long, whatever the frame rate. */
 export const FIXED_STEP = 1 / 60;
 
-/** A new world: the island, with one car in a lane of Alpha Road facing along it. */
+/** A new world: the island, with one car on a city street. */
 export function createWorld(): World {
-  const start = alphaStart(START.t, START.lane);
   return {
     time: 0,
     leftover: 0,
-    cars: [createCar(start.x, start.y, start.heading)],
+    cars: [createCar(START.x, START.y, START.heading)],
     map: createMap(),
     smashed: new Set(),
     events: [],
