@@ -451,6 +451,35 @@ test("a drift that starts from a slow corner exit still fills the meter", () => 
   assert.ok(w.cars[0].boostMeter > T().boostRecharge * 4 * 3);
 });
 
+test("a drift goes properly side-on, keeps its speed, and drives straight out again", () => {
+  const slip = (car) => {
+    const a = car.heading - Math.atan2(car.vy, car.vx);
+    return Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+  };
+  for (const speed of [20, 35, 55]) {
+    const w = cruising(0, speed);
+    const car = w.cars[0];
+    drive(w, 1, { throttle: 1, drift: true, steer: 1 });
+    assert.ok(slip(car) > T().driftAngle * 0.9, `only ${slip(car)} side-on from ${speed}`);
+    drive(w, 5, { throttle: 1, drift: true, steer: 1 });
+    assert.ok(slip(car) <= T().driftAngle + 0.1, "should hold the angle, not spin");
+    const before = speedOf(car);
+    drive(w, 0.6, { throttle: 1 });
+    assert.ok(slip(car) < 0.1, "should straighten up");
+    assert.ok(speedOf(car) > before * 0.95, `kept ${speedOf(car)} of ${before}`);
+  }
+});
+
+test("a half-pushed stick still gives a clear drift, smaller than a full one", () => {
+  const side = (steer) => {
+    const w = cruising(0);
+    drive(w, 1.5, { throttle: 1, drift: true, steer });
+    return sideways(w.cars[0]) / speedOf(w.cars[0]);
+  };
+  assert.ok(side(0.4) > 0.35, "sideways share " + side(0.4));
+  assert.ok(side(0.4) < side(1));
+});
+
 test("holding drift in a straight line earns nothing beyond the slow recharge", () => {
   const w = cruising(0);
   drive(w, 5, { throttle: 1, drift: true });

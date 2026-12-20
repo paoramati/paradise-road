@@ -18,12 +18,15 @@ export const TUNING = {
   turnLossAtSpeed: 0.55, // how much steering softens at top speed (0 to 1)
   grassSpeed: 0.45, // top speed on grass, compared with the road
   grassDrag: 9, // extra slowing down on grass
-  driftTurn: 1.45, // how much tighter the car turns while drifting (1 = same as normal)
-  driftGrip: 2.5, // grip while drifting (lower = a longer slide)
+  driftTurn: 1.9, // how hard the back swings out (1 = same as normal steering)
+  driftGrip: 1.7, // grip while drifting (lower = a longer, wider slide)
   driftMinSpeed: 12, // metres per second you need before drift does anything
   driftMinSlide: 2.5, // sideways speed that counts as a real drift
   driftFullSlide: 10, // sideways speed that fills the meter at full rate
-  driftMaxSlip: 0.9, // the most the car can point away from where it goes (bigger = wilder)
+  driftAngle: 1.13, // the most side-on the car gets, in radians (1.13 is 65 degrees, 1.57 is fully sideways)
+  driftPush: 1.8, // engine push while sliding, compared with normal
+  driftExit: 5, // how quickly the tyres grip again after a drift
+  driftSmoke: 0.8, // seconds the tyre smoke hangs around
   driftFill: 0.3, // meter earned per second of full-on drifting (1 is a full meter)
   driftSpeedLoss: 0.12, // share of speed a full-on drift loses per second (0 keeps it all)
   boostMinStart: 0.1, // meter needed before boost will start
@@ -80,6 +83,7 @@ export const COLOURS = {
   car: "#e8433f",
   carWindow: "#bfe9ff",
   skid: "#1b1d2b",
+  smoke: "#ffffff",
   scorch: "#3b2412", // burnt grass
   flame: "#ff8a1f",
   flameCore: "#fff0a0",

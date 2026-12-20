@@ -147,6 +147,28 @@ function drawFlames(v: View, t: Trail) {
   }
 }
 
+/** Puffs of tyre smoke that swell and fade where the car has just slid. */
+function drawSmoke(v: View, t: Trail) {
+  const { cx, camera: cam, width: w, height: h } = v;
+  const z = cam.zoom;
+  cx.fillStyle = COLOURS.smoke;
+  // Newest first, so we can stop at the first puff that has gone.
+  for (let n = 1; n <= t.count; n++) {
+    const i = (t.next - n + t.cap) % t.cap;
+    const age = (v.world.time - t.born[i]) / TUNING.driftSmoke;
+    if (age >= 1) break;
+    if (i % 4 > 1) continue; // half the marks is plenty, and takes in both wheels
+    const x = (t.pieces[i * 4 + 2] + Math.sin(i * 12.9898) * age * 1.5 - cam.x) * z + w / 2;
+    const y = (t.pieces[i * 4 + 3] + Math.sin(i * 78.233) * age * 1.5 - cam.y) * z + h / 2;
+    const r = (0.6 + 2.2 * age) * z;
+    if (x < -r || x > w + r || y < -r || y > h + r) continue;
+    cx.globalAlpha = 0.3 * (1 - age);
+    cx.beginPath();
+    cx.arc(x, y, r, 0, Math.PI * 2);
+    cx.fill();
+  }
+}
+
 export function drawSkids(v: View) {
   const s = v.skids;
   if (!s) return;
@@ -169,6 +191,7 @@ export function drawSkids(v: View) {
     strokeMarks(v, s.skid, COLOURS.skid, 0.6, 0.18 + 0.1 * shade, (n) =>
       Math.min(SHADES - 1, Math.floor((n * SHADES) / s.skid.count)) === shade);
   }
+  drawSmoke(v, s.skid);
   cx.globalAlpha = 1;
   cx.lineCap = "butt";
 }
