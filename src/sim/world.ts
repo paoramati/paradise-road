@@ -1,18 +1,19 @@
 // The simulation. No screen, no keyboard: controls in, a moved world out.
-import { ALPHA_ROAD } from "../data/map";
+import { START } from "../data/map";
 import type { Controls, World } from "../types";
 import { createCar, stepCar } from "./car";
-import { createMap } from "./map";
+import { alphaStart, createMap } from "./map";
 
 /** The simulation always moves in steps this long, whatever the frame rate. */
 export const FIXED_STEP = 1 / 60;
 
-/** A new world: Alpha Road, with one car at the start facing north. */
+/** A new world: the island, with one car in a lane of Alpha Road facing along it. */
 export function createWorld(): World {
+  const start = alphaStart(START.t, START.lane);
   return {
     time: 0,
     leftover: 0,
-    cars: [createCar(ALPHA_ROAD.halfWidth, 0, -Math.PI / 2)],
+    cars: [createCar(start.x, start.y, start.heading)],
     map: createMap(),
   };
 }

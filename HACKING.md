@@ -18,10 +18,10 @@ Search `src/` for `TWEAK ME` (they are in `src/data/tuning.ts`). Change one numb
 | Folder           | What is in it                                                        |
 | ---------------- | -------------------------------------------------------------------- |
 | `src/data/`      | numbers, colours and the map (`tuning.ts`, `map.ts`)                 |
-| `src/sim/`       | how the game plays: cars, map, the world. Runs with no browser       |
+| `src/sim/`       | how the game plays. Runs with no browser. `world.ts` moves everything on; `car.ts` is the handling; `map.ts` builds the island with `roads.ts`, `scenery.ts`, `rng.ts` (the fixed seed), `grid.ts` (what is near here) and `geometry.ts` |
 | `src/camera/`    | a camera follows one car and only reads the world                    |
 | `src/input/`     | keyboard (and later other devices), all making the same controls     |
-| `src/render/`    | drawing. `topdown.ts` draws the world; `ground.ts` and `car.ts` help |
+| `src/render/`    | drawing. `topdown.ts` draws the world; `ground.ts`, `roads.ts`, `scenery.ts`, `car.ts` and `minimap.ts` help |
 | `src/ui/`        | the speed readout and the title screen                               |
 | `src/audio/`     | sounds                                                               |
 | `src/core/`      | canvas setup                                                         |
@@ -31,6 +31,8 @@ Search `src/` for `TWEAK ME` (they are in `src/data/tuning.ts`). Change one numb
 The world is measured in metres. `advance(world, controls, dt)` in `src/sim/world.ts`
 moves every car one fixed step at a time; `controls` has one entry per car.
 The island's size comes from `topSpeed` and `crossingSeconds` in `tuning.ts`.
+The map is hand-drawn data in `src/data/map.ts` (roads, regions, coast); `src/sim/map.ts` builds it,
+and `map.objectsIn(x0, y0, x1, y1)` finds the buildings, trees and so on in an area.
 
 ## Checks
 

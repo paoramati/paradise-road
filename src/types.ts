@@ -18,11 +18,75 @@ export interface Car {
   vy: number;
 }
 
-export type Surface = "road" | "grass";
+export type Surface = "road" | "grass" | "ocean";
+
+export interface Vec {
+  x: number;
+  y: number;
+}
+
+/** What an object occupies on the ground. Boxes are not rotated; x, y is the middle. */
+export type Shape =
+  | { kind: "circle"; x: number; y: number; r: number }
+  | { kind: "box"; x: number; y: number; w: number; h: number }
+  | { kind: "capsule"; x1: number; y1: number; x2: number; y2: number; r: number };
+
+export type ObjectKind = "building" | "tree" | "barrier" | "fence" | "cone" | "bush";
+
+export interface Bounds {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/** One thing standing on the island. Solid ones bounce the car; the rest smash. */
+export interface MapObject {
+  id: number; // unique and the same every run
+  kind: ObjectKind;
+  solid: boolean;
+  shape: Shape;
+  bounds: Bounds;
+  variant: number; // picks colours and sizes when drawn
+}
+
+export type RoadKind = "alpha" | "city" | "country";
+
+export interface Road {
+  id: number;
+  name: string;
+  kind: RoadKind;
+  halfWidth: number; // metres from the middle to the edge
+  points: Vec[]; // the middle of the road, close together
+}
+
+/** A short straight piece of a road, for finding the roads in an area. */
+export interface RoadSegment {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  halfWidth: number;
+  road: number; // index into map.roads
+}
+
+export type Region = "city" | "countryside" | "desert" | "snow";
 
 export interface GameMap {
   /** What the ground is at a point. */
   surfaceAt(x: number, y: number): Surface;
+  /** Which part of the island a point is in. */
+  regionAt(x: number, y: number): Region;
+  /** Every object whose bounds touch this area (each listed once). */
+  objectsIn(x0: number, y0: number, x1: number, y1: number): MapObject[];
+  /** Every road piece whose bounds touch this area. */
+  segmentsIn(x0: number, y0: number, x1: number, y1: number): RoadSegment[];
+  readonly objects: readonly MapObject[];
+  readonly roads: readonly Road[];
+  /** The shoreline, going round the island. */
+  readonly coast: readonly Vec[];
+  /** The middle of Alpha Road going round once (the first point is not repeated). */
+  readonly alphaRoad: { centreLine: readonly Vec[]; length: number };
 }
 
 export interface World {

@@ -91,3 +91,30 @@ test("driving looks right", async (t) => {
   await page.keyboard.up("ArrowUp");
   await page.keyboard.up("ArrowLeft");
 });
+
+// A fingerprint of what is drawn on the minimap.
+const miniPixels = (page) =>
+  page.evaluate(() => {
+    const c = document.getElementById("minimap");
+    const data = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let hash = 0, colours = new Set();
+    for (let i = 0; i < data.length; i += 4) {
+      colours.add(data[i] * 65536 + data[i + 1] * 256 + data[i + 2]);
+      hash = (hash * 31 + data[i] + data[i + 1] * 3 + data[i + 2] * 7) | 0;
+    }
+    return { hash, colours: colours.size };
+  });
+
+test("the minimap shows the island, and the car moves on it", async (t) => {
+  const { page, errors } = await open(t);
+  await page.locator("#play").click();
+  await page.waitForTimeout(300);
+  const before = await miniPixels(page);
+  assert.ok(before.colours >= 5, "the minimap should show sea, land, roads and the car");
+  await page.keyboard.down("ArrowUp");
+  await page.waitForTimeout(2500);
+  await page.keyboard.up("ArrowUp");
+  const after = await miniPixels(page);
+  assert.notEqual(after.hash, before.hash);
+  assert.deepEqual(errors, []);
+});
