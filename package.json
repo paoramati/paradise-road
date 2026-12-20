@@ -1,0 +1,16 @@
+{
+  "name": "zenon-game",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "node check.js",
+    "test": "vite build && node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.57.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>My Game</title>
+  </head>
+  <body>
+    <h1>My Game</h1>
+    <div class="hud">
+      <div>Score <b id="score">0</b></div>
+      <div>Lives <b id="lives">3</b></div>
+      <div>Best <b id="best">0</b></div>
+    </div>
+    <div class="board">
+      <canvas id="cv" width="960" height="600" aria-label="Game board"></canvas>
+      <div id="msg" class="msg">
+        <h2 id="title">Catch the stars!</h2>
+        <p>Move with the arrow keys, the mouse or your finger.</p>
+        <button id="play" type="button">Play</button>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
