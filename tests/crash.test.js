@@ -303,7 +303,17 @@ test("nothing solid can be passed through, at much higher speeds than the booste
 
 test("a very fast car smashes through the barrier on the real island rather than silently skipping over it", () => {
   const w = S.createWorld();
-  const barrier = w.map.objects.find((o) => o.kind === "barrier");
+  // A piece with a clear run up to it from inland.
+  const barrier = w.map.objects.find((o) => {
+    if (o.kind !== "barrier") return false;
+    const { x1, y1, x2, y2 } = o.shape;
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    for (let d = 0; d <= 130; d += 2) {
+      const x = (x1 + x2) / 2 - ((y2 - y1) / len) * d, y = (y1 + y2) / 2 + ((x2 - x1) / len) * d;
+      if (w.map.objectsIn(x - 3, y - 3, x + 3, y + 3).some((near) => near.solid)) return false;
+    }
+    return true;
+  });
   const s = barrier.shape;
   const mx = (s.x1 + s.x2) / 2,
     my = (s.y1 + s.y2) / 2;

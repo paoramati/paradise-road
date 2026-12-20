@@ -3,6 +3,7 @@
 import {
   CITY,
   BOULEVARD,
+  COUNTRY_ROADS,
   DIRECTION_SIGNS,
   JUNCTIONS,
   JUNCTION_SIGNS,
@@ -14,9 +15,12 @@ import {
   alphaPoint,
   type Compass,
 } from "../data/map";
-import type { Road, SignLine } from "../types";
+import type { MapObject, ObjectKind, Region, Road, Shape, SignLine } from "../types";
 import { Path } from "./path";
-import { ANYWHERE, type Place, type Put } from "./scenery";
+/** Put something down if there is room. `more` adds what a sign says and so on. */
+export type Place = (kind: ObjectKind, shape: Shape, regions: Region[], margin?: number, more?: Partial<MapObject>) => MapObject | null;
+export type Put = (kind: ObjectKind, shape: Shape, variant: number, more?: Partial<MapObject>) => MapObject;
+export const ANYWHERE: Region[] = ["city", "countryside", "desert", "snow"];
 
 const COMPASS: Compass[] = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"];
 const angleOf = (c: Compass) => (COMPASS.indexOf(c) * Math.PI) / 4;
@@ -82,6 +86,21 @@ export function placeStreetFurniture(roads: readonly Road[], place: Place, put: 
     spots.some(([dx, dy]) => place("sign", { kind: "box", x: s.near[0] + dx, y: s.near[1] + dy, w, h }, ANYWHERE, 1.2, { lines }));
   }
 
+  // A warning on the left before a road goes down to one lane.
+  for (const plan of COUNTRY_ROADS) {
+    const warn = (s: number, way: 1 | -1, text: string) => {
+      const p = road(plan.name).at(s);
+      const off = -way * (p.half + 2);
+      sign(p.x - p.dy * off, p.y + p.dx * off, p.dy * way, -p.dx * way, [{ arrow: null, text }]);
+    };
+    if (plan.half < 3.5) warn(22, 1, "ONE LANE");
+    for (const w of plan.stretches ?? [])
+      if (w.half < plan.half) {
+        warn(w.at - w.taper - 45, 1, "ROAD NARROWS");
+        warn(w.at + w.length + w.taper + 45, -1, "ROAD NARROWS");
+      }
+  }
+
   // Black and yellow chevrons round the outside of every tight country bend.
   for (const r of roads) {
     if (r.kind !== "country") continue;
@@ -133,7 +152,7 @@ export function placeStreetFurniture(roads: readonly Road[], place: Place, put: 
       put("cone", { kind: "circle", x: p.x - p.dy * off, y: p.y + p.dx * off, r: 0.45 }, i, { onRoad: true });
     }
     for (const end of [-1, 1]) {
-      const p = path.at(mid + end * (w.length / 2 + 70));
+      const p = path.at(mid + end * (w.length / 2 + 45));
       const left = end; // on the left of whoever is coming
       const off = (p.half + 2) * left;
       sign(p.x - p.dy * off, p.y + p.dx * off, -p.dy * left, p.dx * left, [{ arrow: null, text: "ROADWORKS" }]);

@@ -2,7 +2,7 @@
 import type { Corner, Stretch } from "../data/map";
 import type { RoadPoint, Vec } from "../types";
 
-export interface Place extends RoadPoint {
+export interface Spot extends RoadPoint {
   dx: number; // which way the path goes here (a unit vector)
   dy: number;
 }
@@ -20,7 +20,7 @@ export class Path {
   }
 
   /** The place `s` metres from the start. */
-  at(s: number): Place {
+  at(s: number): Spot {
     let lo = 0;
     let hi = this.points.length - 1;
     while (hi - lo > 1) {
@@ -74,10 +74,18 @@ export function slope(s: number, start: number, end: number, taper: number): num
 
 const STEP = 6; // metres between points where a road bends or changes width
 
+/** One round bend: its centre, radius, and how far it turns (radians, + is to the right). */
+export interface Arc {
+  x: number;
+  y: number;
+  r: number;
+  angle: number;
+}
+
 /** Straights joined by round bends. Where two bends are too close, they are made tighter to fit. */
-export function bends(corners: readonly Corner[]): { points: Vec[]; arcs: { x: number; y: number; r: number; angle: number }[] } {
+export function bends(corners: readonly Corner[]): { points: Vec[]; arcs: Arc[] } {
   const points: Vec[] = [{ x: corners[0][0], y: corners[0][1] }];
-  const arcs: { x: number; y: number; r: number; angle: number }[] = [];
+  const arcs: Arc[] = [];
   const legs = corners.slice(1).map((c, i) => Math.hypot(c[0] - corners[i][0], c[1] - corners[i][1]));
   // How much of each leg a bend wants.
   const half = corners.map((c, i) => {

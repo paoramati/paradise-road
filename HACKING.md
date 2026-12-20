@@ -11,7 +11,7 @@ The game is TypeScript, built with Vite. You need Node 22 or newer. Run `npm ins
 
 ## Good things to change first
 
-Search `src/` for `TWEAK ME` (they are in `src/data/tuning.ts`). Change one number, save, and watch what happens.
+Search `src/` for `TWEAK ME` (how it drives and looks is in `src/data/tuning.ts`, and the roads are in `src/data/map.ts`). Change one number, save, and watch what happens.
 
 ## Where things are
 

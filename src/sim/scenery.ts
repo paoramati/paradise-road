@@ -1,6 +1,6 @@
 // Buildings, trees, fences, cones, bushes and Alpha Road's barrier. All of it comes from
 // a fixed seed, so the island is the same every run. Nothing is placed on a road, apart from
-// the roadworks cones.
+// cones put there on purpose: the roadworks and the ring in a car park.
 import { BOULEVARD, CAR_PARKS, CITY, SCENERY, U_TURNS, JUNCTIONS, alphaPoint, u } from "../data/map";
 import type { MapObject, ObjectKind, Region, Road, Shape } from "../types";
 import { boundsOf, sampleShape } from "./geometry";
@@ -22,11 +22,6 @@ export interface Terrain {
 }
 
 const SOLID: ObjectKind[] = ["building", "tree", "island"];
-
-/** Put something down if there is room. `more` adds what a sign says and so on. */
-export type Place = (kind: ObjectKind, shape: Shape, regions: Region[], margin?: number, more?: Partial<MapObject>) => MapObject | null;
-export type Put = (kind: ObjectKind, shape: Shape, variant: number, more?: Partial<MapObject>) => MapObject;
-export const ANYWHERE: Region[] = ["city", "countryside", "desert", "snow"];
 
 export function generateScenery(t: Terrain): MapObject[] {
   const rng = seeded(SCENERY.seed);

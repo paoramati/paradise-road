@@ -548,6 +548,14 @@ test("road paint is on the road", async () => {
       assert.ok(["road", "gravel"].includes(map.surfaceAt(m.pts[i], m.pts[i + 1])), `${m.colour} paint off the road at ${m.pts[i].toFixed(1)}, ${m.pts[i + 1].toFixed(1)}`);
 });
 
+test("zebra crossings are not across the end of a side road", () => {
+  const map = S.createMap();
+  for (const z of S.ZEBRAS) {
+    const near = map.segmentsIn(z.near[0] - 6, z.near[1] - 6, z.near[0] + 6, z.near[1] + 6).filter((s) => S.pastEdge(z.near[0], z.near[1], s) < 9);
+    assert.deepEqual([...new Set(near.map((s) => map.roads[s.road].name))], [z.road]);
+  }
+});
+
 test("city streets have centre lines, and they stop at crossroads", async () => {
   const { paintMarkings } = await loadMarkings();
   const yellow = paintMarkings(S.createMap()).filter((m) => m.colour === S.COLOURS.laneLine);
@@ -578,6 +586,8 @@ test("signs, bend warnings and traffic lights are there, smash, and the lights t
   const count = (k) => map.objects.filter((o) => o.kind === k).length;
   assert.equal(map.objects.filter((o) => o.kind === "sign" && o.lines.length === 1 && Object.values(S.JUNCTION_SIGNS).includes(o.lines[0].text)).length, 14, "two before each Alpha Road junction");
   assert.ok(count("sign") >= 14 + S.DIRECTION_SIGNS.length + 4, "signs " + count("sign"));
+  const says = (text) => map.objects.filter((o) => o.lines?.[0].text === text).length;
+  assert.deepEqual(["LANES MERGE", "ROAD NARROWS", "ONE LANE", "ROADWORKS"].map(says), [4, 2, 2, 2], "every place a lane ends has a warning");
   assert.ok(count("chevron") > 40, "chevrons " + count("chevron"));
   assert.equal(count("light"), S.LIGHTS.length * 4);
   const { lightColour } = await loadFurniture();

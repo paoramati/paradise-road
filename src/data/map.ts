@@ -193,7 +193,7 @@ export interface RoundaboutPlan {
 export const ROUNDABOUTS: RoundaboutPlan[] = [
   { name: "Fountain Circus", x: sc(-775), y: 0, r: 32, half: 8, middle: "fountain" },
   { name: "Clock Circus", x: sc(-60), y: sc(150), r: 21, half: 6.5, middle: "clock" },
-  { name: "Acorn Roundabout", x: sc(-380), y: sc(-760), r: 19, half: 19, middle: "painted" },
+  { name: "Acorn Roundabout", x: sc(-380), y: sc(-760), r: 17, half: 17, middle: "painted" },
 ];
 
 // TWEAK ME: where the car starts. The middle of the city, in the left lane of the boulevard's
@@ -368,7 +368,7 @@ export const LIGHT_TIMES = { green: 7, amber: 2, allRed: 1 };
 
 // TWEAK ME: zebra crossings.
 export const ZEBRAS: { road: string; near: Corner }[] = [
-  { road: "Market Street", near: p(-300, 150) },
+  { road: "Market Street", near: p(-340, 150) },
   { road: "Market Street", near: p(20, 150) },
   { road: "North Parade", near: p(-460, -450) },
   { road: "Canal Street", near: p(-140, 300) },

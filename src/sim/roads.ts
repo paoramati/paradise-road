@@ -21,7 +21,7 @@ import {
   type Stretch,
 } from "../data/map";
 import type { Area, Road, RoadKind, RoadPoint, Vec } from "../types";
-import { Path, bends, slope, widen } from "./path";
+import { Path, bends, slope, widen, type Arc } from "./path";
 
 const SPACING = 12; // metres between points on Alpha Road
 
@@ -61,15 +61,15 @@ function alphaPoints(): RoadPoint[] {
 }
 
 /** Cut away the parts of a line that run through a solid roundabout. */
-function cutAtRoundabouts(points: Vec[]): Vec[][] {
+function cutAtRoundabouts(points: RoadPoint[]): RoadPoint[][] {
   let lines = [points];
   for (const r of ROUNDABOUTS) {
     if (r.middle === "painted") continue;
     const reach = r.r + 2; // the road's round end tucks under the ring
-    const inside = (p: Vec) => Math.hypot(p.x - r.x, p.y - r.y) < reach;
+    const inside = (p: RoadPoint) => Math.hypot(p.x - r.x, p.y - r.y) < reach;
     lines = lines.flatMap((line) => {
-      const out: Vec[][] = [];
-      let now: Vec[] = [];
+      const out: RoadPoint[][] = [];
+      let now: RoadPoint[] = [];
       const finish = () => {
         if (now.length > 1) out.push(now);
         now = [];
@@ -90,7 +90,7 @@ function cutAtRoundabouts(points: Vec[]): Vec[][] {
         if (D <= 0 || A === 0) continue;
         for (const f of [(-B - Math.sqrt(D)) / (2 * A), (-B + Math.sqrt(D)) / (2 * A)]) {
           if (f <= 0 || f >= 1) continue;
-          const cross = { x: a.x + dx * f, y: a.y + dy * f };
+          const cross = { x: a.x + dx * f, y: a.y + dy * f, half: a.half + (b.half - a.half) * f };
           if (now.length) {
             now.push(cross);
             finish();
@@ -106,7 +106,7 @@ function cutAtRoundabouts(points: Vec[]): Vec[][] {
 
 /** Real hairpins are wider than the road either side, to leave room to swing round. */
 const HAIRPIN = { radius: 35, extra: 1.6, taper: 14 };
-function hairpinRoom(plan: RoadPlan, points: Vec[], arcs: ReturnType<typeof bends>["arcs"]): Stretch[] {
+function hairpinRoom(plan: RoadPlan, points: Vec[], arcs: Arc[]): Stretch[] {
   if (plan.half < 6) return [];
   const path = new Path(points.map((p) => ({ ...p, half: 0 })));
   // Two bends in a row the same way make one hairpin: widen once, round the pair.
@@ -167,8 +167,7 @@ export function buildRoads(): Road[] {
     const wide = widen(points, plan.half, [...(plan.stretches ?? []), ...hairpinRoom(plan, points, arcs)]);
     if (!paths.has(plan.name)) paths.set(plan.name, new Path(wide));
     const more: Partial<Road> = { surface: plan.gravel ? "gravel" : "road", oneWay: !!plan.oneWay, runway: !!plan.runway };
-    for (const line of cutAtRoundabouts(wide) as RoadPoint[][])
-      add(plan.name, kind, line.map((p) => ({ ...p, half: p.half ?? plan.half })), more);
+    for (const line of cutAtRoundabouts(wide)) add(plan.name, kind, line, more);
     if (plan.turningCircle) {
       const end = { ...wide[wide.length - 1], half: plan.turningCircle };
       add(plan.name, "lane", [end, { ...end }], more);

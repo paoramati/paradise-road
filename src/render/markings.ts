@@ -5,7 +5,7 @@ import { CAR_PARKS, LANES, LIGHTS, ROADWORKS, ROUNDABOUTS, WIDE_STRETCHES, ZEBRA
 import { COLOURS } from "../data/tuning";
 import { Grid } from "../sim/grid";
 import { pastEdge } from "../sim/map";
-import { Path, type Place } from "../sim/path";
+import { Path, type Spot } from "../sim/path";
 import { lanesFor } from "../sim/roads";
 import type { Bounds, GameMap, Road } from "../types";
 
@@ -42,7 +42,7 @@ export function paintMarkings(map: GameMap): Mark[] {
     });
   };
   /** A spot beside a place on a road: `right` metres to the right of the way it goes, `on` metres further on. */
-  const beside = (p: Place, right: number, on = 0) => [p.x - p.dy * right + p.dx * on, p.y + p.dx * right + p.dy * on] as const;
+  const beside = (p: Spot, right: number, on = 0) => [p.x - p.dy * right + p.dx * on, p.y + p.dx * right + p.dy * on] as const;
   /** Is the point on (or within `margin` of) a road that matters at least this much? */
   const onOther = (road: Road, x: number, y: number, margin: number, atLeast: number) =>
     map
