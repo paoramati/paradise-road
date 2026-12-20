@@ -445,7 +445,7 @@ test("boost button (Shift) spends the meter and makes the car much faster", asyn
   assert.deepEqual([...plain.errors, ...fast.errors], []);
 });
 
-test("boosting across grass runs cleanly", async (t) => {
+test("boosting off the road runs cleanly", async (t) => {
   const { page, errors } = await open(t);
   await page.locator("#play").click();
   await page.keyboard.down("ArrowUp");
