@@ -1,4 +1,4 @@
-# Alpha Road
+# Paradise Road
 
 An open-world arcade driving game: TypeScript + Vite, drawn on a canvas, no runtime dependencies.
 

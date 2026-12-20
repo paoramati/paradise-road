@@ -16,6 +16,12 @@ export interface Car {
   heading: number; // radians
   vx: number; // velocity in metres per second
   vy: number;
+  boostMeter: number; // 0 (empty) to 1 (full)
+  boostLevel: number; // 0 to 1: how much boost is pushing right now (eases in and out)
+  driftLevel: number; // 0 gripping, 1 fully sliding; fades out after a drift
+  drifting: boolean; // moving and sliding sideways while drift is held
+  boosting: boolean; // boost is held and the meter has some left
+  boostLocked: boolean; // ran dry while boost was held: let go of boost to use it again
 }
 
 export type Surface = "road" | "grass" | "ocean";
@@ -89,11 +95,38 @@ export interface GameMap {
   readonly alphaRoad: { centreLine: readonly Vec[]; length: number };
 }
 
+/** Something that happened in the world during the last `advance`, for sound, rumble and sparks. */
+export type SimEvent =
+  | {
+      type: "crash"; // bounced off something solid (or the sea)
+      car: number; // index into world.cars
+      strength: number; // 0 (a tap) to 1 (flat-out, head-on)
+      kind: ObjectKind | "ocean";
+      x: number; // where it hit
+      y: number;
+    }
+  | {
+      type: "smash"; // broke a small prop
+      car: number;
+      strength: number; // 0 to 1: how fast the car was going
+      kind: ObjectKind;
+      id: number; // the prop's id
+      x: number;
+      y: number;
+      dx: number; // which way the car was going (a unit vector)
+      dy: number;
+    };
+
 export interface World {
   time: number; // seconds of simulated time
   leftover: number; // time not yet simulated (less than one fixed step)
   cars: Car[]; // one set of controls per car, same order
+  /** The island. Shared by every world and never changed. */
   map: GameMap;
+  /** Ids of the props smashed in this world. A fresh world has none. */
+  smashed: Set<number>;
+  /** What happened during the last `advance` call (replaced at the start of each call). */
+  events: SimEvent[];
 }
 
 /** A camera that follows one car. It only reads the world. */

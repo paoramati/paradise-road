@@ -13,7 +13,9 @@ export function drawScenery(v: View, layer: Layer) {
   const sx = (x: number) => (x - cam.x) * z + w / 2;
   const sy = (y: number) => (y - cam.y) * z + h / 2;
   const m = 12; // so shadows and tall things at the edge are still drawn
-  const near = v.world.map.objectsIn(cam.x - w / 2 / z - m, cam.y - h / 2 / z - m, cam.x + w / 2 / z + m, cam.y + h / 2 / z + m);
+  const near = v.world.map
+    .objectsIn(cam.x - w / 2 / z - m, cam.y - h / 2 / z - m, cam.x + w / 2 / z + m, cam.y + h / 2 / z + m)
+    .filter((o) => !v.world.smashed.has(o.id)); // smashed props are gone
   const of = (kind: MapObject["kind"]) => near.filter((o) => o.kind === kind);
 
   const disc = (x: number, y: number, r: number) => {

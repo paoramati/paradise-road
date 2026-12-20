@@ -19,6 +19,45 @@ h1 {
 .hud b {
   font-size: 40px;
 }
+.boost {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.boost-bar {
+  position: relative;
+  width: 150px;
+  height: 14px;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #0007;
+}
+.boost-bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #35c8ff, #7dffb2);
+}
+.boost.low .boost-bar i {
+  background: #ff6b6b;
+}
+.boost.full .boost-bar i {
+  background: linear-gradient(90deg, #7dffb2, #ffd23f);
+}
+.boost.on .boost-bar {
+  border-color: #ffd23f;
+  box-shadow: 0 0 10px #ff8a1f;
+}
+.boost.on .boost-bar i {
+  background: linear-gradient(90deg, #ff8a1f, #ffd23f);
+}
 .board {
   position: relative;
   max-width: min(960px, calc((100vh - 130px) * 1.6));
@@ -196,6 +235,14 @@ body.touch-on .hud {
 }
 body.touch-on .hud b {
   font-size: 30px;
+}
+body.touch-on .boost {
+  justify-content: center;
+  font-size: 11px;
+}
+body.touch-on .boost-bar {
+  width: 110px;
+  height: 11px;
 }
 body.touch-on #minimap {
   right: 8px;

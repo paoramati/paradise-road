@@ -1,20 +1,26 @@
 import "./styles.css";
+import { createSound } from "./audio/sound";
 import { updateCamera } from "./camera/camera";
 import { $, cv, cx, H, W } from "./core/canvas";
-import { game, pauseGame, resumeGame, startGame } from "./game";
+import { currentView, game, pauseGame, resumeGame, startGame } from "./game";
+import { TUNING } from "./data/tuning";
 import type { Action } from "./input/gamepad";
 import type { Controls } from "./types";
-import { holdOff, listenForInput, pollInput, releaseInput } from "./input";
+import { holdOff, listenForInput, pollInput, releaseInput, rumble } from "./input";
 import { drawMinimap } from "./render/minimap";
+import { recordSkids } from "./render/skids";
+import { recordSmashes } from "./render/smashes";
 import { renderTopDown } from "./render/topdown";
 import { advance } from "./sim/world";
 import { listenForMenu, ui } from "./ui/hud";
 
 const mini = $<HTMLCanvasElement>("minimap").getContext("2d")!;
+const sound = createSound();
 listenForInput();
 
 /** One press of view, pause or confirm, from any device. */
 function act(action: Action, held?: Controls) {
+  const wasPlaying = game.playing;
   if (action === "view") {
     if (game.playing) game.viewPresses++;
   } else if (action === "interrupt") {
@@ -28,12 +34,16 @@ function act(action: Action, held?: Controls) {
     if (held) holdOff(held); // a device press must not also drive
   }
   if (!game.playing) releaseInput();
+  // Sound must start from a user gesture, and stop as soon as the game is not playing.
+  if (game.playing && !wasPlaying) sound.resume();
+  else if (!game.playing && wasPlaying) sound.pause();
 }
 listenForMenu(() => act("confirm"));
 cv.width = W;
 cv.height = H;
 
 let last = performance.now();
+let boostRumbleGap = 0; // time left before boost can rumble again
 function loop(now: number) {
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
   last = now;
@@ -42,12 +52,34 @@ function loop(now: number) {
   if (game.playing) {
     // One set of controls per car. For now only car 0 has a driver.
     advance(game.world, [input.controls], dt);
-    game.cameras.forEach((cam) => updateCamera(cam, game.world, dt, { width: W, height: H }));
+    recordSkids(game.skids, game.world);
+    recordSmashes(game.smashes, game.world);
+    const zoomTarget = currentView() === "close" ? TUNING.closeZoom : TUNING.farZoom;
+    game.cameras.forEach((cam) => updateCamera(cam, game.world, dt, { width: W, height: H }, zoomTarget));
+
+    const car = game.world.cars[0];
+    sound.update(car);
+    sound.play(game.world.events);
+    for (const e of game.world.events) {
+      if (e.type === "crash")
+        rumble(
+          e.strength,
+          e.strength * TUNING.crashRumbleWeak,
+          TUNING.crashRumbleMs + TUNING.crashRumbleMsPerHit * e.strength,
+        );
+    }
+    boostRumbleGap -= dt;
+    if (car.boosting && boostRumbleGap <= 0) {
+      boostRumbleGap = TUNING.boostRumbleGap;
+      rumble(TUNING.boostRumbleStrong, TUNING.boostRumbleWeak, TUNING.boostRumbleMs);
+    } else if (!car.boosting) boostRumbleGap = 0;
   }
   renderTopDown({
     cx,
     world: game.world,
     camera: game.cameras[0],
+    skids: game.skids,
+    smashes: game.smashes,
     width: W,
     height: H,
   });

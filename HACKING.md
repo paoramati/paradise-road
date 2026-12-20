@@ -19,11 +19,11 @@ Search `src/` for `TWEAK ME` (they are in `src/data/tuning.ts`). Change one numb
 | ---------------- | -------------------------------------------------------------------- |
 | `src/data/`      | numbers, colours and the map (`tuning.ts`, `map.ts`)                 |
 | `src/sim/`       | how the game plays. Runs with no browser. `world.ts` moves everything on; `car.ts` is the handling; `map.ts` builds the island with `roads.ts`, `scenery.ts`, `rng.ts` (the fixed seed), `grid.ts` (what is near here) and `geometry.ts` |
-| `src/camera/`    | a camera follows one car and only reads the world                    |
+| `src/camera/`    | a camera follows one car, only reads the world, and glides between the close and far zoom |
 | `src/input/`     | keyboard, Xbox controller and touch, all making the same controls   |
 | `src/render/`    | drawing. `topdown.ts` draws the world; `ground.ts`, `roads.ts`, `scenery.ts`, `car.ts` and `minimap.ts` help |
 | `src/ui/`        | the speed readout and the title screen                               |
-| `src/audio/`     | sounds                                                               |
+| `src/audio/`     | engine, drift, boost, crash and smash sounds, all made with code (`sound.ts`) |
 | `src/core/`      | canvas setup                                                         |
 | `src/types.ts`   | what things in the game look like                                    |
 | `src/game.ts`    | what is happening right now                                          |
@@ -33,6 +33,7 @@ moves every car one fixed step at a time; `controls` has one entry per car.
 The island's size comes from `topSpeed` and `crossingSeconds` in `tuning.ts`.
 The map is hand-drawn data in `src/data/map.ts` (roads, regions, coast); `src/sim/map.ts` builds it,
 and `map.objectsIn(x0, y0, x1, y1)` finds the buildings, trees and so on in an area.
+Crashes live in `src/sim/crash.ts` (bounces, smashes, the sea). `advance` leaves what happened in `world.events`; smashed props are in `world.smashed`.
 
 ## Checks
 
