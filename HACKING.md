@@ -15,22 +15,28 @@ Search `src/` for `TWEAK ME` (they are in `src/data/tuning.ts`). Change one numb
 
 ## Where things are
 
-| Folder         | What is in it                                         |
-| -------------- | ----------------------------------------------------- |
-| `src/data/`    | numbers and names                                     |
-| `src/sim/`     | how the game plays                                    |
-| `src/render/`  | drawing                                               |
-| `src/ui/`      | score, messages, keyboard and touch, saved best score |
-| `src/audio/`   | sounds                                                |
-| `src/core/`    | canvas setup                                          |
-| `src/types.ts` | what things in the game look like                     |
-| `src/state.ts` | what is happening right now                           |
+| Folder           | What is in it                                                        |
+| ---------------- | -------------------------------------------------------------------- |
+| `src/data/`      | numbers, colours and the map (`tuning.ts`, `map.ts`)                 |
+| `src/sim/`       | how the game plays: cars, map, the world. Runs with no browser       |
+| `src/camera/`    | a camera follows one car and only reads the world                    |
+| `src/input/`     | keyboard (and later other devices), all making the same controls     |
+| `src/render/`    | drawing. `topdown.ts` draws the world; `ground.ts` and `car.ts` help |
+| `src/ui/`        | the speed readout and the title screen                               |
+| `src/audio/`     | sounds                                                               |
+| `src/core/`      | canvas setup                                                         |
+| `src/types.ts`   | what things in the game look like                                    |
+| `src/game.ts`    | what is happening right now                                          |
+
+The world is measured in metres. `advance(world, controls, dt)` in `src/sim/world.ts`
+moves every car one fixed step at a time; `controls` has one entry per car.
+The island's size comes from `topSpeed` and `crossingSeconds` in `tuning.ts`.
 
 ## Checks
 
 ```sh
 node check.js   # type check
-npm test        # build, then the browser tests (npx playwright install chromium, once)
+npm test        # build, then the simulation tests (no browser) and the browser tests (npx playwright install chromium, once)
 ```
 
 ## Sharing a change

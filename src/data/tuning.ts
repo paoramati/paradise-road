@@ -1,14 +1,37 @@
 // TWEAK ME: change a number, save, and watch what happens.
+
+// The island's size comes from these two numbers: how fast the car goes flat-out,
+// and how many seconds it takes to cross the island at that speed.
+const topSpeed = 50; // metres per second (50 is 180 km/h)
+const crossingSeconds = 60; // time to cross the island flat-out
+
 export const TUNING = {
-  playerSpeed: 500, // how fast you move with the arrow keys
-  playerSize: 60, // how wide your catcher is, from the middle to the edge
-  starSpeed: 200, // how fast stars fall
-  starEvery: 1, // seconds between stars
-  lives: 3,
+  topSpeed,
+  crossingSeconds,
+  islandSize: topSpeed * crossingSeconds, // metres across (derived, don't edit)
+  accel: 20, // how hard the engine pushes
+  brakeDecel: 45, // how hard the brakes bite
+  reverseSpeed: 12, // top speed going backwards
+  coastDrag: 4, // slowing down when you let go of the pedal
+  grip: 12, // how quickly sideways sliding stops (higher = stickier)
+  turnRate: 2.6, // how fast the car can turn, in radians per second
+  turnLossAtSpeed: 0.55, // how much steering softens at top speed (0 to 1)
+  grassSpeed: 0.45, // top speed on grass, compared with the road
+  grassDrag: 9, // extra slowing down on grass
+  roadHalfWidth: 14, // metres from the middle of Alpha Road to its edge
+  lookAhead: 1.2, // seconds ahead the camera looks
+  cameraSmooth: 5, // how quickly the camera catches up
+  closeZoom: 7, // pixels per metre for the close view
 };
 
 // TWEAK ME: the colours.
 export const COLOURS = {
-  player: "#4ee1a0",
-  star: "#ffd23f",
+  grass: "#7ed957",
+  grassDark: "#6cc24a",
+  road: "#4a4f5c",
+  roadEdge: "#f2f2f2",
+  laneLine: "#ffd23f",
+  car: "#e8433f",
+  carWindow: "#bfe9ff",
+  shadow: "#0003",
 };

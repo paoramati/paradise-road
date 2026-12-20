@@ -36,10 +36,58 @@ test("loads cleanly", async (t) => {
   assert.deepEqual(errors, []);
 });
 
+const speed = async (page) => Number(await page.locator("#speed").textContent());
+
+test("title screen shows the name, controls and a Play button", async (t) => {
+  const { page } = await open(t);
+  const text = await page.locator("#msg").innerText();
+  assert.match(text, /Zenon's Racing Game/);
+  assert.match(text, /arrow/i);
+  assert.equal(await page.locator("#play").isVisible(), true);
+});
+
 test("Play starts the game", async (t) => {
   const { page, errors } = await open(t);
   await page.locator("#play").click();
   await page.locator("#msg").waitFor({ state: "hidden" });
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(500);
+  assert.equal(await speed(page), 0);
   assert.deepEqual(errors, []);
+});
+
+for (const [name, key] of [["arrow up", "ArrowUp"], ["W", "w"]]) {
+  test(`the car speeds up when you hold ${name}`, async (t) => {
+    const { page, errors } = await open(t);
+    await page.locator("#play").click();
+    await page.keyboard.down(key);
+    await page.waitForTimeout(1500);
+    const going = await speed(page);
+    assert.ok(going > 10, "speed was " + going);
+    await page.keyboard.up(key);
+    assert.deepEqual(errors, []);
+  });
+}
+
+test("braking slows the car down", async (t) => {
+  const { page } = await open(t);
+  await page.locator("#play").click();
+  await page.keyboard.down("ArrowUp");
+  await page.waitForTimeout(1500);
+  await page.keyboard.up("ArrowUp");
+  const before = await speed(page);
+  await page.keyboard.down("ArrowDown");
+  await page.waitForTimeout(700);
+  assert.ok((await speed(page)) < before);
+  await page.keyboard.up("ArrowDown");
+});
+
+test("driving looks right", async (t) => {
+  const { page } = await open(t);
+  await page.locator("#play").click();
+  await page.keyboard.down("ArrowUp");
+  await page.keyboard.down("ArrowLeft");
+  await page.waitForTimeout(2500);
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  await page.keyboard.up("ArrowUp");
+  await page.keyboard.up("ArrowLeft");
 });

@@ -10,11 +10,14 @@ h1 {
   margin: 0 0 8px;
 }
 .hud {
-  display: flex;
-  justify-content: center;
-  gap: 32px;
-  margin-bottom: 8px;
-  font-size: 20px;
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  font-size: 22px;
+  text-shadow: 0 2px 4px #0008;
+}
+.hud b {
+  font-size: 40px;
 }
 .board {
   position: relative;
