@@ -10,7 +10,7 @@ export interface Sound {
   /** Call when the game pauses, so sound stops with it. */
   pause(): void;
   /** Call once a frame while playing: keeps the engine, drift and boost loops in step with the car. */
-  update(car: Car, dt: number): void;
+  update(car: Car): void;
   /** Call once a frame with `world.events`: plays a crash or smash for each one. */
   play(events: readonly SimEvent[]): void;
 }
@@ -79,7 +79,7 @@ export function createSound(): Sound {
     pause() {
       ctx?.suspend().catch(() => {});
     },
-    update(car, dt) {
+    update(car) {
       if (!ctx) return;
       const now = ctx.currentTime;
       const ramp = TUNING.soundRamp;

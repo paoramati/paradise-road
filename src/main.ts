@@ -58,7 +58,7 @@ function loop(now: number) {
     game.cameras.forEach((cam) => updateCamera(cam, game.world, dt, { width: W, height: H }, zoomTarget));
 
     const car = game.world.cars[0];
-    sound.update(car, dt);
+    sound.update(car);
     sound.play(game.world.events);
     for (const e of game.world.events) {
       if (e.type === "crash")
