@@ -16,9 +16,11 @@ export function stepCar(car: Car, c: Controls, map: GameMap, dt: number) {
   car.boosting = boosting;
   const ease = 1 - Math.exp(-TUNING.boostEase * dt);
   car.boostLevel += ((boosting ? 1 : 0) - car.boostLevel) * ease;
-  // How much the ground slows the car: 0 on road, 1 on grass. Boost powers through grass.
-  const rough =
-    surface === "road" ? 0 : surface === "grass" ? 1 - TUNING.boostGrass * car.boostLevel : 1;
+  // How much the ground slows the car: 0 on road, 1 on grass, between on gravel. Boost powers through.
+  const loosePace = (1 - TUNING.gravelSpeed) / (1 - TUNING.grassSpeed); // gravel is part of the way to grass
+  const ground = surface === "road" ? 0 : surface === "gravel" ? loosePace : 1;
+  const rough = surface === "ocean" ? 1 : ground * (1 - TUNING.boostGrass * car.boostLevel);
+  const hold = surface === "gravel" ? TUNING.gravelGrip : 1;
   const top =
     TUNING.topSpeed *
     (1 - (1 - TUNING.grassSpeed) * rough) *
@@ -54,7 +56,7 @@ export function stepCar(car: Car, c: Controls, map: GameMap, dt: number) {
   // The car keeps its velocity; turning makes it slide until the tyres grip.
   vf = car.vx * fx + car.vy * fy;
   let vl = -car.vx * fy + car.vy * fx;
-  const grip = TUNING.grip + (TUNING.driftGrip - TUNING.grip) * loose;
+  const grip = (TUNING.grip + (TUNING.driftGrip - TUNING.grip) * loose) * hold;
   // A real drift is moving and sliding: it earns meter, in proportion to the slide.
   const sliding = Math.abs(vl);
   car.drifting = driftOn > 0 && sliding >= TUNING.driftMinSlide;

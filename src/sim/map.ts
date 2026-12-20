@@ -1,36 +1,28 @@
-import { ALPHA_ROAD, COAST, LANES, REGIONS } from "../data/map";
-import { TUNING } from "../data/tuning";
-import type { GameMap, MapObject, Region, RoadSegment, Vec } from "../types";
+import { COAST, LANES, REGIONS, alphaPoint } from "../data/map";
+import type { Area, GameMap, MapObject, Region, RoadSegment, Vec } from "../types";
 import { distToSegment, insidePolygon } from "./geometry";
 import { Grid } from "./grid";
-import { buildRoads } from "./roads";
+import { Path } from "./path";
+import { buildAreas, buildRoads, lanesFor } from "./roads";
 import { generateScenery } from "./scenery";
 
-const { halfWidth: a, halfHeight: b } = ALPHA_ROAD;
+let alphaPath: Path | undefined;
+/** The middle of Alpha Road, to walk along. It goes round clockwise on the screen. */
+const alpha = () => (alphaPath ??= new Path(createMap().roads[0].points));
+const round = (s: number) => ((s % alpha().length) + alpha().length) % alpha().length;
 
-/** Roughly how far (metres) a point is from the middle of Alpha Road. */
-export function distanceToAlphaRoad(x: number, y: number): number {
-  const f = Math.hypot(x / a, y / b);
-  if (f === 0) return Math.min(a, b);
-  const gx = x / (a * a) / f;
-  const gy = y / (b * b) / f;
-  return Math.abs(f - 1) / Math.hypot(gx, gy);
-}
+/** Length of the middle of Alpha Road in metres. */
+export const alphaRoadLength = () => alpha().length;
 
-/** Length of the middle of Alpha Road in metres (Ramanujan's approximation). */
-export function alphaRoadLength(): number {
-  const h = ((a - b) / (a + b)) ** 2;
-  return Math.PI * (a + b) * (1 + (3 * h) / (10 + Math.sqrt(4 - 3 * h)));
-}
-
-/** Where a point is on Alpha Road: how far round the oval, how far in or out, and which way is "forward" (round the oval). */
+/**
+ * Where a point is on Alpha Road: metres round it, how far out from the middle (+ is the sea side),
+ * which way is "forward" (clockwise), and how wide the road is there.
+ */
 export function alphaFrame(x: number, y: number) {
-  const t = Math.atan2(y / b, x / a);
-  const offset = (Math.hypot(x / a, y / b) >= 1 ? 1 : -1) * distanceToAlphaRoad(x, y); // + is outside the oval
-  const tx = -a * Math.sin(t);
-  const ty = b * Math.cos(t);
-  const len = Math.hypot(tx, ty);
-  return { t, offset, tx: tx / len, ty: ty / len };
+  const { s, right } = alpha().nearest(x, y);
+  const p = alpha().at(s);
+  // Going clockwise, inland is on the right.
+  return { s, offset: -right, tx: p.dx, ty: p.dy, half: p.half, lanes: lanesFor(p.half) };
 }
 
 /**
@@ -38,13 +30,13 @@ export function alphaFrame(x: number, y: number) {
  * clockwise on the screen, the inside half anticlockwise. `forward` is the way that lane goes.
  */
 export function alphaLane(x: number, y: number) {
-  const { offset, tx, ty } = alphaFrame(x, y);
+  const { offset, tx, ty, lanes } = alphaFrame(x, y);
   const out = offset > 0;
   const fromBarrier = Math.abs(offset) - LANES.barrierHalfWidth;
-  const lane = fromBarrier < 0 || fromBarrier > LANES.perSide * LANES.width ? 0 : Math.floor(fromBarrier / LANES.width) + 1;
+  const lane = fromBarrier < 0 || fromBarrier > lanes * LANES.width ? 0 : Math.floor(fromBarrier / LANES.width) + 1;
   const centre = lane === 0 ? 0 : (lane - 0.5) * LANES.width;
   return {
-    lane, // 1 is next to the barrier, 3 next to the grass; 0 is off the lanes
+    lane, // 1 is next to the barrier; 0 is off the lanes
     side: out ? ("outer" as const) : ("inner" as const),
     centred: lane > 0 && Math.abs(fromBarrier - centre) < 0.6,
     forwardX: out ? tx : -tx,
@@ -53,29 +45,21 @@ export function alphaLane(x: number, y: number) {
 }
 
 /**
- * A point `metres` further round the oval from (x, y) (negative goes back), on the same lane, or at
+ * A point `metres` further round Alpha Road from (x, y) (negative goes back), on the same lane, or at
  * `offset` metres out from the middle of the road (negative is inside) if you give one.
  */
 export function alphaLanePoint(x: number, y: number, metres: number, offset?: number): Vec {
   const frame = alphaFrame(x, y);
-  const t = frame.t;
   offset ??= frame.offset;
-  const t2 = t + metres / Math.hypot(a * Math.sin(t), b * Math.cos(t));
-  const nx = Math.cos(t2) / a;
-  const ny = Math.sin(t2) / b;
-  const n = Math.hypot(nx, ny);
-  return { x: a * Math.cos(t2) + (nx / n) * offset, y: b * Math.sin(t2) + (ny / n) * offset };
+  const p = alpha().at(round(frame.s + metres));
+  return { x: p.x + p.dy * offset, y: p.y - p.dx * offset };
 }
 
 /** A place to put a car on Alpha Road: in this lane of the inside half, facing along it. */
 export function alphaStart(t: number, lane: number) {
   const offset = -(LANES.barrierHalfWidth + (lane - 0.5) * LANES.width);
-  const nx = Math.cos(t) / a;
-  const ny = Math.sin(t) / b;
-  const n = Math.hypot(nx, ny);
-  const tx = -a * Math.sin(t);
-  const ty = b * Math.cos(t);
-  return { x: a * Math.cos(t) + (nx / n) * offset, y: b * Math.sin(t) + (ny / n) * offset, heading: Math.atan2(-ty, -tx) };
+  const p = alpha().at(alpha().nearest(...alphaPoint(t)).s);
+  return { x: p.x + p.dy * offset, y: p.y - p.dx * offset, heading: Math.atan2(-p.dy, -p.dx) };
 }
 
 function coastline(): Vec[] {
@@ -83,12 +67,32 @@ function coastline(): Vec[] {
   for (let i = 0; i < COAST.points; i++) {
     const t = (i / COAST.points) * Math.PI * 2;
     const k = COAST.stretch + COAST.wobbles.reduce((sum, w) => sum + w.size * Math.sin(w.waves * t + w.shift), 0);
-    pts.push({ x: a * k * Math.cos(t), y: b * k * Math.sin(t) });
+    const [x, y] = alphaPoint(t);
+    pts.push({ x: x * k, y: y * k });
   }
   return pts;
 }
 
 type Piece = RoadSegment & { bounds: { x0: number; y0: number; x1: number; y1: number } };
+
+/** Metres from a point to the edge of a road piece (negative = on it). Its width changes evenly along it. */
+export function pastEdge(x: number, y: number, s: RoadSegment): number {
+  const dx = s.x2 - s.x1;
+  const dy = s.y2 - s.y1;
+  const len2 = dx * dx + dy * dy;
+  const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((x - s.x1) * dx + (y - s.y1) * dy) / len2));
+  return Math.hypot(x - (s.x1 + t * dx), y - (s.y1 + t * dy)) - (s.h1 + (s.h2 - s.h1) * t);
+}
+
+/** Metres from a point to the edge of an area (negative = inside). */
+function pastArea(x: number, y: number, area: Area): number {
+  let d = Infinity;
+  area.poly.forEach((p, i) => {
+    const q = area.poly[(i + 1) % area.poly.length];
+    d = Math.min(d, distToSegment(x, y, p.x, p.y, q.x, q.y));
+  });
+  return insidePolygon(x, y, area.poly) ? -d : d;
+}
 
 /** Make the whole island. It is the same every time. */
 export function buildMap(): GameMap {
@@ -101,18 +105,20 @@ export function buildMap(): GameMap {
     y1: Math.max(...coast.map((p) => p.y)),
   };
 
+  const areas = buildAreas();
+  const carParks = areas.filter((a) => a.kind === "carpark");
+
   const pieces = new Grid<Piece>();
-  roads.forEach((road, index) => {
+  for (const road of roads)
     for (let i = 0; i + 1 < road.points.length; i++) {
       const p = road.points[i];
       const q = road.points[i + 1];
-      const h = road.halfWidth;
+      const h = Math.max(p.half, q.half);
       pieces.add({
-        x1: p.x, y1: p.y, x2: q.x, y2: q.y, halfWidth: h, road: index,
+        x1: p.x, y1: p.y, x2: q.x, y2: q.y, h1: p.half, h2: q.half, surface: road.surface, road: road.id, piece: i,
         bounds: { x0: Math.min(p.x, q.x) - h, y0: Math.min(p.y, q.y) - h, x1: Math.max(p.x, q.x) + h, y1: Math.max(p.y, q.y) + h },
       });
     }
-  });
 
   const regionAt = (x: number, y: number): Region =>
     REGIONS.find((r) => x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1)?.name ?? "countryside";
@@ -128,31 +134,37 @@ export function buildMap(): GameMap {
   };
 
   const clearance = (x: number, y: number) => {
-    let best = distanceToAlphaRoad(x, y) - TUNING.roadHalfWidth;
-    for (const s of pieces.query(x - 40, y - 40, x + 40, y + 40))
-      if (s.road !== 0) best = Math.min(best, distToSegment(x, y, s.x1, s.y1, s.x2, s.y2) - s.halfWidth);
+    let best = 40;
+    for (const s of pieces.query(x - best, y - best, x + best, y + best)) best = Math.min(best, pastEdge(x, y, s));
+    for (const a of carParks) best = Math.min(best, pastArea(x, y, a));
     return best;
   };
 
   const objects = new Grid<MapObject>();
-  for (const o of generateScenery({ roads, alphaCentreLine: roads[0].points.slice(0, -1), clearance, landDistance, regionAt, coastBounds }))
+  for (const o of generateScenery({ roads, clearance, landDistance, regionAt, coastBounds }))
     objects.add(o);
 
   return {
     surfaceAt(x, y) {
       if (!insidePolygon(x, y, coast)) return "ocean";
-      if (distanceToAlphaRoad(x, y) <= TUNING.roadHalfWidth) return "road";
+      let found: "gravel" | "grass" = "grass";
+      // Where a road meets a gravel track, the tarmac is on top.
       for (const s of pieces.query(x, y, x, y))
-        if (s.road !== 0 && distToSegment(x, y, s.x1, s.y1, s.x2, s.y2) <= s.halfWidth) return "road";
-      return "grass";
+        if (pastEdge(x, y, s) <= 0) {
+          if (s.surface === "road") return "road";
+          found = "gravel";
+        }
+      if (carParks.some((a) => insidePolygon(x, y, a.poly))) return "road";
+      return found;
     },
     regionAt,
     objectsIn: (x0, y0, x1, y1) => objects.query(x0, y0, x1, y1),
     segmentsIn: (x0, y0, x1, y1) => pieces.query(x0, y0, x1, y1),
     objects: objects.items,
     roads,
+    areas,
     coast,
-    alphaRoad: { centreLine: roads[0].points.slice(0, -1), length: alphaRoadLength() },
+    alphaRoad: { centreLine: roads[0].points.slice(0, -1), length: new Path(roads[0].points).length },
   };
 }
 

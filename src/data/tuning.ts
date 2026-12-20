@@ -18,6 +18,8 @@ export const TUNING = {
   turnLossAtSpeed: 0.55, // how much steering softens at top speed (0 to 1)
   grassSpeed: 0.45, // top speed on grass, compared with the road
   grassDrag: 9, // extra slowing down on grass
+  gravelSpeed: 0.82, // top speed on gravel, compared with the road
+  gravelGrip: 0.6, // how well the tyres hold on gravel, compared with the road (lower = looser, longer slides)
   driftTurn: 1.9, // how hard the back swings out (1 = same as normal steering)
   driftGrip: 1.7, // grip while drifting (lower = a longer, wider slide)
   driftMinSpeed: 12, // metres per second you need before drift does anything
@@ -43,8 +45,9 @@ export const TUNING = {
   smashCone: 0.02, // share of speed a smashed cone costs
   smashBush: 0.06, // share of speed a smashed bush costs
   smashFence: 0.05, // share of speed a smashed fence costs
+  smashBarrier: 0.18, // share of speed smashing through a barrier segment costs (it is sturdier than a fence)
+  smashSign: 0.03, // share of speed a smashed sign or traffic light costs
   smashPieces: 500, // the most broken pieces kept on the ground (the oldest vanish first)
-  roadHalfWidth: 14, // metres from the middle of Alpha Road to its edge
   lookAhead: 0.5, // how far ahead the camera looks: 0 keeps the car in the middle, 1 puts it at the edge
   cameraSmooth: 3, // how quickly the camera swings round when you turn
   closeZoom: 7, // pixels per metre for the close view
@@ -59,6 +62,14 @@ export const TUNING = {
   engineIdlePitch: 55, // engine note at a standstill, in hertz
   engineRevRange: 260, // how much higher the engine note gets at top speed, in hertz
   engineVolume: 0.09, // how loud the engine note is
+  engineDetune: 9, // cents apart the two engine oscillators are tuned, for a fuller growl
+  engineSubVolume: 0.8, // the low "grunt" oscillator's share of the engine volume (0 to 1, an octave down)
+  engineFilterBase: 350, // the engine's muffled low-rev tone, in hertz (the filter cutoff at a standstill)
+  engineFilterRange: 2400, // how much brighter the engine note gets at top speed, in hertz
+  engineGrowl: 6, // how much the engine note is distorted, for grit rather than a clean tone (0 is clean)
+  engineLfoRate: 9, // how fast the engine "chugs" at a standstill, in pulses per second
+  engineLfoRange: 24, // how many more pulses per second at top speed
+  engineLfoDepth: 0.35, // how deep each chug dips the volume (0 none, 1 silent between chugs)
   driftVolume: 0.06, // how loud the tyre slide is at a full-on drift
   boostPitch: 140, // the boost note, in hertz
   boostVolume: 0.07, // how loud the boost note is at full power
@@ -87,6 +98,19 @@ export const COLOURS = {
   road: "#4a4f5c",
   roadEdge: "#f2f2f2",
   laneLine: "#ffd23f",
+  gravel: "#c9ad7f",
+  gravelEdge: "#a98d62",
+  gravelRut: "#b3966a",
+  roadPatch: "#6b5440", // dug-up road at the roadworks
+  signGreen: "#12805c",
+  signBlack: "#22252e",
+  signText: "#ffffff",
+  kerb: "#eef1f5",
+  stone: "#c9ced8",
+  water: "#6fd0f2",
+  flowers: ["#ff6f91", "#ffd23f", "#ffffff"],
+  lightOff: "#565b68",
+  lights: { red: "#ff4d4d", amber: "#ffb52e", green: "#3ee07a" },
   ocean: "#2a9fd8",
   shallow: "#5fc7ec",
   surf: "#bdeefa",

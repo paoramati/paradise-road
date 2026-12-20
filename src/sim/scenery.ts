@@ -1,15 +1,18 @@
 // Buildings, trees, fences, cones, bushes and Alpha Road's barrier. All of it comes from
-// a fixed seed, so the island is the same every run. Nothing is placed on a road.
-import { CITY, SCENERY, U_TURNS, JUNCTIONS, alphaPoint, u } from "../data/map";
-import type { MapObject, ObjectKind, Region, Road, Shape, Vec } from "../types";
+// a fixed seed, so the island is the same every run. Nothing is placed on a road, apart from
+// cones put there on purpose: the roadworks and the ring in a car park.
+import { BOULEVARD, CAR_PARKS, CITY, SCENERY, U_TURNS, JUNCTIONS, alphaPoint, u } from "../data/map";
+import type { MapObject, ObjectKind, Region, Road, Shape } from "../types";
 import { boundsOf, sampleShape } from "./geometry";
 import { Grid } from "./grid";
+import { Path } from "./path";
+import { boulevardStrips } from "./roads";
+import { placeStreetFurniture } from "./furniture";
 import { seeded } from "./rng";
 
 /** What the scenery maker needs to know about the island. */
 export interface Terrain {
   roads: readonly Road[];
-  alphaCentreLine: readonly Vec[];
   /** Metres to the nearest road edge (negative = on a road). Only exact up to about 40 m. */
   clearance(x: number, y: number): number;
   /** Metres inland from the shore (negative = in the ocean). */
@@ -18,14 +21,14 @@ export interface Terrain {
   coastBounds: { x0: number; y0: number; x1: number; y1: number };
 }
 
-const SOLID: ObjectKind[] = ["building", "tree", "barrier"];
+const SOLID: ObjectKind[] = ["building", "tree", "island"];
 
 export function generateScenery(t: Terrain): MapObject[] {
   const rng = seeded(SCENERY.seed);
   const grid = new Grid<MapObject>();
   const area = u * u; // counts grow with the island's area
 
-  function put(kind: ObjectKind, shape: Shape, variant: number): MapObject {
+  function put(kind: ObjectKind, shape: Shape, variant: number, more: Partial<MapObject> = {}): MapObject {
     const o: MapObject = {
       id: grid.items.length,
       kind,
@@ -33,6 +36,7 @@ export function generateScenery(t: Terrain): MapObject[] {
       shape,
       bounds: boundsOf(shape),
       variant,
+      ...more,
     };
     grid.add(o);
     return o;
@@ -40,9 +44,9 @@ export function generateScenery(t: Terrain): MapObject[] {
 
   // Alpha Road's barrier: short pieces down the middle, with gaps at the junctions and for U-turns.
   const gaps: { x: number; y: number; r: number }[] = [];
-  for (const j of Object.values(JUNCTIONS)) gaps.push({ ...pt(alphaPoint(j)), r: 14 });
+  for (const j of Object.values(JUNCTIONS)) gaps.push({ ...pt(alphaPoint(j)), r: 18 });
   for (const j of U_TURNS) gaps.push({ ...pt(alphaPoint(j)), r: 12 });
-  const line = t.alphaCentreLine;
+  const line = t.roads[0].points.slice(0, -1);
   for (let i = 0; i < line.length; i += 2) {
     const a = line[i];
     const b = line[(i + 2) % line.length];
@@ -58,6 +62,7 @@ export function generateScenery(t: Terrain): MapObject[] {
     shape: Shape,
     regions: Region[],
     margin = 2.5,
+    more: Partial<MapObject> = {},
   ): MapObject | null {
     const b = boundsOf(shape);
     const cx = (b.x0 + b.x1) / 2;
@@ -67,8 +72,11 @@ export function generateScenery(t: Terrain): MapObject[] {
     for (const s of sampleShape(shape)) if (t.clearance(s.x, s.y) - s.r < margin) return null;
     for (const o of grid.query(b.x0 - 0.3, b.y0 - 0.3, b.x1 + 0.3, b.y1 + 0.3))
       if (!(kind === "fence" && o.kind === "fence") && o.kind !== "barrier") return null;
-    return put(kind, shape, rng.int(0, 99));
+    return put(kind, shape, rng.int(0, 99), more);
   }
+
+  // Signs, lights and roundabout middles go first, so nothing is in their way.
+  placeStreetFurniture(t.roads, place, put);
 
   const tree = (x: number, y: number, regions: Region[]) =>
     place("tree", { kind: "circle", x, y, r: rng.between(2.4, 4.2) }, regions);
@@ -77,6 +85,29 @@ export function generateScenery(t: Terrain): MapObject[] {
 
   // ---- The city: blocks of buildings between the streets ----
   const city: Region[] = ["city"];
+  for (const [x0, x1] of boulevardStrips())
+    for (let x = x0 + 4; x < x1 - 3; x += 6)
+      place("bush", { kind: "circle", x, y: BOULEVARD.y + rng.between(-0.4, 0.4), r: rng.between(1, 1.5) }, ["city", "countryside"], 0.7);
+  for (const c of CAR_PARKS)
+    if (c.coneRing)
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        const x = ((c.box[0] + c.box[2]) / 2) * u + Math.cos(a) * c.coneRing;
+        const y = ((c.box[1] + c.box[3]) / 2) * u + Math.sin(a) * c.coneRing;
+        put("cone", { kind: "circle", x, y, r: 0.45 }, i, { onRoad: true });
+      }
+  /** A building as big as fits the plot: cut back until it is clear of every road and neighbour. */
+  function building(x: number, y: number, w: number, h: number) {
+    for (const k of [1, 0.75, 0.55, 0.4])
+      for (const [i, j] of [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        if (k === 1 && (i || j)) break;
+        const bw = w * k;
+        const bh = h * k;
+        if (bw < 8 || bh < 8) return;
+        const shape: Shape = { kind: "box", x: x + (i * (w - bw)) / 2, y: y + (j * (h - bh)) / 2, w: bw, h: bh };
+        if (place("building", shape, city, 1.8)) return;
+      }
+  }
   const hw = CITY.streetHalfWidth;
   for (let r = 0; r < CITY.rows; r++)
     for (let c = 0; c < CITY.cols; c++) {
@@ -103,21 +134,19 @@ export function generateScenery(t: Terrain): MapObject[] {
           }
           const bw = lw - rng.between(5, 10);
           const bh = lh - rng.between(5, 10);
-          place("building", { kind: "box", x: lx + lw / 2 + rng.between(-1.5, 1.5), y: ly + lh / 2 + rng.between(-1.5, 1.5), w: bw, h: bh }, city, 2);
+          building(lx + lw / 2 + rng.between(-1.5, 1.5), ly + lh / 2 + rng.between(-1.5, 1.5), bw, bh);
         }
     }
   // Trees along the pavements.
   for (const road of t.roads) {
     if (road.kind !== "city") continue;
-    const [a, b] = road.points;
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
-    const nx = -(b.y - a.y) / len;
-    const ny = (b.x - a.x) / len;
-    for (let d = 20; d < len - 10; d += 28)
+    const path = new Path(road.points);
+    for (let d = 20; d < path.length - 10; d += 28)
       for (const side of [-1, 1]) {
         if (!rng.chance(0.45)) continue;
-        const off = (road.halfWidth + 3.6) * side;
-        tree(a.x + ((b.x - a.x) * d) / len + nx * off, a.y + ((b.y - a.y) * d) / len + ny * off, city);
+        const p = path.at(d);
+        const off = (p.half + 6.8) * side;
+        tree(p.x - p.dy * off, p.y + p.dx * off, city);
       }
   }
 
@@ -186,7 +215,7 @@ export function generateScenery(t: Terrain): MapObject[] {
     const b = road.points[i + 1];
     const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     const side = rng.chance(0.5) ? 1 : -1;
-    const off = (road.halfWidth + 1.3) * side;
+    const off = (Math.max(a.half, b.half) + 1.3) * side;
     let made = 0;
     for (let k = 0; k < 3; k++) {
       const x = a.x + ((b.x - a.x) / len) * k * 3 - ((b.y - a.y) / len) * off;
