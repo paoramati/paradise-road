@@ -87,7 +87,7 @@ canvas {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #0008;
+  background: #000a;
   border-radius: 12px;
 }
 .msg[hidden] {
@@ -127,9 +127,6 @@ button {
   display: none;
   margin-bottom: 16px !important;
   font-size: 20px;
-}
-.msg.paused .controls {
-  display: none;
 }
 .msg.paused .resume-hint {
   display: block;
