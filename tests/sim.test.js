@@ -38,7 +38,7 @@ test("braking stops the car, then reverses it", () => {
 
 test("steering right turns the car right, left turns it left", () => {
   for (const steer of [1, -1]) {
-    const w = S.createWorld();
+    const w = flat("road"); // open road, so the barrier and buildings cannot get in the way
     drive(w, 2, { throttle: 1 });
     const h = w.cars[0].heading;
     drive(w, 1, { throttle: 1, steer });
@@ -57,7 +57,7 @@ test("a car at a standstill cannot spin on the spot", () => {
 // A world where the ground is the same everywhere, so a straight run stays on it.
 function flat(surface) {
   const w = S.createWorld();
-  w.map = { surfaceAt: () => surface };
+  w.map = { surfaceAt: () => surface, objectsIn: () => [], coast: [] };
   return w;
 }
 

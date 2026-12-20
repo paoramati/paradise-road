@@ -7,6 +7,7 @@ import type { Controls } from "./types";
 import { holdOff, listenForInput, pollInput, releaseInput } from "./input";
 import { drawMinimap } from "./render/minimap";
 import { recordSkids } from "./render/skids";
+import { recordSmashes } from "./render/smashes";
 import { renderTopDown } from "./render/topdown";
 import { advance } from "./sim/world";
 import { listenForMenu, ui } from "./ui/hud";
@@ -44,6 +45,7 @@ function loop(now: number) {
     // One set of controls per car. For now only car 0 has a driver.
     advance(game.world, [input.controls], dt);
     recordSkids(game.skids, game.world);
+    recordSmashes(game.smashes, game.world);
     game.cameras.forEach((cam) => updateCamera(cam, game.world, dt, { width: W, height: H }));
   }
   renderTopDown({
@@ -51,6 +53,7 @@ function loop(now: number) {
     world: game.world,
     camera: game.cameras[0],
     skids: game.skids,
+    smashes: game.smashes,
     width: W,
     height: H,
   });

@@ -381,8 +381,8 @@ for (const [name, size] of Object.entries(SIZES)) {
     }
     // Several fingers at once: accelerate, steer right and boost.
     const f = await fingers(page, context, ['[data-act="up"]', '[data-act="right"]', '[data-act="boost"]']);
-    await page.waitForTimeout(1500);
-    assert.ok((await speed(page)) > 10, "accelerate works while other fingers are down");
+    // Catch the speed as it rises: the car starts in the city, so it soon meets a building.
+    await page.waitForFunction(() => Number(document.querySelector("#speed").textContent) > 10, null, { timeout: 3000 });
     await f.end();
     if (process.env.SHOTDIR) {
       const g = await fingers(page, context, ['[data-act="up"]', '[data-act="left"]']);

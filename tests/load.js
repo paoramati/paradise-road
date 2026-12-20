@@ -7,14 +7,15 @@ async function loadSim() {
     server: { middlewareMode: true },
     logLevel: "silent",
   });
-  const [world, tuning, controls, map, data] = await Promise.all([
+  const [world, tuning, controls, map, data, geometry] = await Promise.all([
     server.ssrLoadModule("/src/sim/world.ts"),
     server.ssrLoadModule("/src/data/tuning.ts"),
     server.ssrLoadModule("/src/sim/controls.ts"),
     server.ssrLoadModule("/src/sim/map.ts"),
     server.ssrLoadModule("/src/data/map.ts"),
+    server.ssrLoadModule("/src/sim/geometry.ts"),
   ]);
-  return { ...world, ...tuning, ...controls, ...map, ...data };
+  return { ...world, ...tuning, ...controls, ...map, ...data, ...geometry };
 }
 async function loadInput() {
   await loadSim();
@@ -27,6 +28,7 @@ async function loadInput() {
 async function loadCamera() { return server.ssrLoadModule("/src/camera/camera.ts"); }
 async function loadGround() { return server.ssrLoadModule("/src/render/ground.ts"); }
 async function loadSkids() { return server.ssrLoadModule("/src/render/skids.ts"); }
+async function loadSmashes() { return server.ssrLoadModule("/src/render/smashes.ts"); }
 async function loadRender() { return server.ssrLoadModule("/src/render/topdown.ts"); }
 const close = () => server?.close();
-module.exports = { loadInput, loadSim, loadCamera, loadGround, loadRender, loadSkids, close };
+module.exports = { loadInput, loadSim, loadCamera, loadGround, loadRender, loadSkids, loadSmashes, close };
