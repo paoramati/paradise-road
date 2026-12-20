@@ -33,6 +33,14 @@ export const TUNING = {
   boostAccel: 2.6, // engine push while boosting, compared with normal
   boostGrass: 0.9, // how much of the grass slowdown boost cancels (0 none, 1 all of it)
   boostEase: 4, // how quickly boost kicks in and fades out
+  crashBounce: 0.25, // how much of a hit's speed comes back as a bounce (0 = dead stop, 1 = perfect bounce)
+  crashScrape: 0.6, // how much speed a scraping hit costs along the wall (0 none; glancing hits cost much less)
+  crashTurn: 0.5, // how much a glancing hit swings the car round to run along the wall (0 = not at all)
+  crashSoft: 3, // hits slower than this (metres per second) just stop the car, with no bounce
+  smashCone: 0.02, // share of speed a smashed cone costs
+  smashBush: 0.06, // share of speed a smashed bush costs
+  smashFence: 0.05, // share of speed a smashed fence costs
+  smashPieces: 500, // the most broken pieces kept on the ground (the oldest vanish first)
   roadHalfWidth: 14, // metres from the middle of Alpha Road to its edge
   lookAhead: 0.5, // how far ahead the camera looks: 0 keeps the car in the middle, 1 puts it at the edge
   cameraSmooth: 3, // how quickly the camera swings round when you turn
