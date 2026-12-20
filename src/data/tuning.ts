@@ -18,10 +18,25 @@ export const TUNING = {
   turnLossAtSpeed: 0.55, // how much steering softens at top speed (0 to 1)
   grassSpeed: 0.45, // top speed on grass, compared with the road
   grassDrag: 9, // extra slowing down on grass
+  driftTurn: 1.45, // how much tighter the car turns while drifting (1 = same as normal)
+  driftGrip: 2.5, // grip while drifting (lower = a longer slide)
+  driftMinSpeed: 12, // metres per second you need before drift does anything
+  driftMinSlide: 2.5, // sideways speed that counts as a real drift
+  driftFullSlide: 10, // sideways speed that fills the meter at full rate
+  driftMaxSlip: 0.9, // the most the car can point away from where it goes (bigger = wilder)
+  driftFill: 0.22, // meter earned per second of full-on drifting (1 is a full meter)
+  driftSpeedLoss: 0.12, // share of speed a full-on drift loses per second (0 keeps it all)
+  boostMinStart: 0.04, // meter needed before boost will start
+  boostRecharge: 0.03, // meter earned per second just by waiting
+  boostDrain: 0.25, // meter spent per second of boost
+  boostTopSpeed: 1.45, // top speed while boosting, compared with normal
+  boostAccel: 2.6, // engine push while boosting, compared with normal
+  boostEase: 4, // how quickly boost kicks in and fades out
   roadHalfWidth: 14, // metres from the middle of Alpha Road to its edge
   lookAhead: 0.5, // how far ahead the camera looks: 0 keeps the car in the middle, 1 puts it at the edge
   cameraSmooth: 3, // how quickly the camera swings round when you turn
   closeZoom: 7, // pixels per metre for the close view
+  skidMarks: 1500, // the most skid marks kept on the ground (the oldest vanish first)
   beachWidth: 16, // metres of sand along the shore
 };
 
@@ -60,5 +75,8 @@ export const COLOURS = {
   coneStripe: "#ffffff",
   car: "#e8433f",
   carWindow: "#bfe9ff",
+  skid: "#1b1d2b",
+  flame: "#ff8a1f",
+  flameCore: "#fff0a0",
   shadow: "#0003",
 };

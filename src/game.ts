@@ -1,5 +1,6 @@
 // What is happening right now: the world, a camera per car, and whether we are playing.
 import { createCamera } from "./camera/camera";
+import { createSkids, type Skids } from "./render/skids";
 import { createWorld } from "./sim/world";
 import type { Camera, World } from "./types";
 
@@ -9,11 +10,12 @@ export interface Game {
   viewPresses: number; // how many times the view button has been pressed (a later step switches views)
   world: World;
   cameras: Camera[]; // one per car, same order
+  skids: Skids; // marks on the ground (a picture only, never read by the simulation)
 }
 
-function fresh(): Pick<Game, "world" | "cameras"> {
+function fresh(): Pick<Game, "world" | "cameras" | "skids"> {
   const world = createWorld();
-  return { world, cameras: world.cars.map((_, i) => createCamera(world, i)) };
+  return { world, cameras: world.cars.map((_, i) => createCamera(world, i)), skids: createSkids() };
 }
 
 export const game: Game = { started: false, playing: false, viewPresses: 0, ...fresh() };

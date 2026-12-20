@@ -12,6 +12,22 @@ export function drawCar(v: View, car: Car) {
   cx.translate(x, y);
   cx.rotate(car.heading);
   cx.scale(z, z);
+  if (car.boostLevel > 0.02) {
+    // Twin flames out of the back, flickering while boost is on.
+    const flicker = 0.8 + 0.2 * Math.sin(v.world.time * 70) + 0.1 * Math.sin(v.world.time * 113);
+    const len = (1.2 + 4.2 * car.boostLevel) * flicker;
+    for (const side of [-0.6, 0.6]) {
+      for (const [colour, scale] of [[COLOURS.flame, 1], [COLOURS.flameCore, 0.55]] as const) {
+        cx.fillStyle = colour;
+        cx.beginPath();
+        cx.moveTo(-2.2, side - 0.5 * scale);
+        cx.lineTo(-2.2 - len * scale, side);
+        cx.lineTo(-2.2, side + 0.5 * scale);
+        cx.closePath();
+        cx.fill();
+      }
+    }
+  }
   cx.fillStyle = COLOURS.shadow;
   cx.beginPath();
   cx.roundRect(-2.0, -1.4, 4.6, 3.2, 0.8);

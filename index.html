@@ -13,6 +13,10 @@
       <canvas id="minimap" width="220" height="190" aria-label="Map of the island"></canvas>
       <div class="hud" id="hud">
         <div class="speed"><b id="speed">0</b> km/h</div>
+        <div class="boost" id="boost" role="meter" aria-label="Boost" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="boost-label">Boost</span>
+          <span class="boost-bar"><i id="boostfill"></i></span>
+        </div>
       </div>
       <div id="msg" class="msg">
         <h2 id="title">Alpha Road</h2>

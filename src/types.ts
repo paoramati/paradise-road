@@ -16,6 +16,11 @@ export interface Car {
   heading: number; // radians
   vx: number; // velocity in metres per second
   vy: number;
+  boostMeter: number; // 0 (empty) to 1 (full)
+  boostLevel: number; // 0 to 1: how much boost is pushing right now (eases in and out)
+  drifting: boolean; // moving and sliding sideways while drift is held
+  boosting: boolean; // boost is held and the meter has some left
+  boostLocked: boolean; // ran dry while boost was held: let go of boost to use it again
 }
 
 export type Surface = "road" | "grass" | "ocean";

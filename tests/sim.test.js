@@ -1,7 +1,7 @@
 // The simulation with no browser: controls go in, a world comes out.
 const assert = require("node:assert/strict");
 const { after, before, test } = require("node:test");
-const { loadSim, loadCamera, loadGround, loadRender, close } = require("./load.js");
+const { loadSim, loadCamera, loadGround, loadRender, loadSkids, close } = require("./load.js");
 
 let S;
 before(async () => (S = await loadSim()));
@@ -404,6 +404,196 @@ test("the car starts in a lane of Alpha Road, facing the way that lane goes", ()
   assert.ok(dx * lane.forwardX + dy * lane.forwardY > 0.99, "not facing along the lane");
 });
 
+// ---- Drift and boost ----
+
+const T = () => S.TUNING;
+// A car already doing `speed` along a flat road, with a chosen boost meter.
+function cruising(meter, speed = 40) {
+  const w = flat("road");
+  const car = w.cars[0];
+  car.vx = Math.cos(car.heading) * speed;
+  car.vy = Math.sin(car.heading) * speed;
+  car.boostMeter = meter;
+  return w;
+}
+const sideways = (car) => Math.abs(-car.vx * Math.sin(car.heading) + car.vy * Math.cos(car.heading));
+const forwards = (car) => car.vx * Math.cos(car.heading) + car.vy * Math.sin(car.heading);
+
+test("boost recharges slowly by itself, driving or not", () => {
+  for (const controls of [{}, { throttle: 1 }]) {
+    const w = cruising(0);
+    drive(w, 5, controls);
+    const got = w.cars[0].boostMeter;
+    assert.ok(Math.abs(got - T().boostRecharge * 5) < 0.01, "recharged " + got);
+    assert.ok(got > 0);
+  }
+});
+
+test("the meter never goes above full", () => {
+  const w = cruising(0.99);
+  drive(w, 10, { throttle: 1 });
+  assert.ok(w.cars[0].boostMeter <= 1);
+});
+
+test("a real drift (moving and sliding) fills the meter far faster than waiting", () => {
+  for (const steer of [1, 0.4]) {
+    const w = cruising(0);
+    drive(w, 3, { throttle: 1, drift: true, steer });
+    assert.equal(w.cars[0].drifting, true, "steer " + steer);
+    assert.ok(w.cars[0].boostMeter > T().boostRecharge * 3 * 4, `steer ${steer} filled ${w.cars[0].boostMeter}`);
+  }
+});
+
+test("a drift that starts from a slow corner exit still fills the meter", () => {
+  const w = cruising(0, 20);
+  drive(w, 4, { throttle: 1, drift: true, steer: 1 });
+  assert.ok(w.cars[0].boostMeter > T().boostRecharge * 4 * 3);
+});
+
+test("holding drift in a straight line earns nothing beyond the slow recharge", () => {
+  const w = cruising(0);
+  drive(w, 5, { throttle: 1, drift: true });
+  assert.equal(w.cars[0].drifting, false);
+  assert.ok(Math.abs(w.cars[0].boostMeter - T().boostRecharge * 5) < 0.01, "got " + w.cars[0].boostMeter);
+});
+
+test("holding drift and steering while nearly stopped earns nothing beyond the slow recharge", () => {
+  const w = flat("road");
+  w.cars[0].boostMeter = 0;
+  drive(w, 3, { drift: true, steer: 1 });
+  assert.equal(w.cars[0].drifting, false);
+  assert.ok(Math.abs(w.cars[0].boostMeter - T().boostRecharge * 3) < 0.01);
+  const slow = cruising(0, 3);
+  drive(slow, 2, { drift: true, steer: 1 });
+  assert.equal(slow.cars[0].drifting, false);
+  assert.ok(slow.cars[0].boostMeter < T().boostRecharge * 2 + 0.01);
+});
+
+test("drifting turns tighter than plain steering, with a visible slide", () => {
+  const turned = (drift) => {
+    const w = cruising(0);
+    const h = w.cars[0].heading;
+    drive(w, 1.5, { throttle: 1, steer: 1, drift });
+    return { turn: Math.abs(w.cars[0].heading - h), slide: sideways(w.cars[0]) };
+  };
+  const plain = turned(false), drifted = turned(true);
+  assert.ok(drifted.turn > plain.turn * 1.2, `${drifted.turn} vs ${plain.turn}`);
+  assert.ok(drifted.slide > plain.slide * 2 && drifted.slide > 4, `${drifted.slide} vs ${plain.slide}`);
+});
+
+test("a drift keeps most of the speed", () => {
+  const w = cruising(0, 40);
+  drive(w, 3, { throttle: 1, steer: 1, drift: true });
+  assert.ok(speedOf(w.cars[0]) > 40 * 0.85, "speed " + speedOf(w.cars[0]));
+});
+
+test("letting go of drift straightens the car out quickly, with no spin", () => {
+  const w = cruising(0);
+  drive(w, 3, { throttle: 1, steer: 1, drift: true });
+  const car = w.cars[0];
+  assert.ok(sideways(car) > 4);
+  drive(w, 0.6, { throttle: 1 });
+  assert.ok(sideways(car) < speedOf(car) * 0.1, "still sliding " + sideways(car));
+  const h = car.heading;
+  drive(w, 1, { throttle: 1 });
+  assert.ok(Math.abs(car.heading - h) < 0.01, "kept spinning");
+});
+
+test("however long you hold drift and steer, the car never spins round", () => {
+  for (const steer of [1, -1]) {
+    const w = cruising(0, 50);
+    let worst = 0;
+    for (let i = 0; i < 600; i++) {
+      S.advance(w, [{ ...S.noControls(), throttle: 1, steer, drift: true }], 1 / 60);
+      const car = w.cars[0];
+      const slip = Math.atan2(sideways(car), Math.abs(forwards(car)));
+      worst = Math.max(worst, slip);
+      assert.ok(forwards(car) > 0, "the car went backwards at step " + i);
+    }
+    assert.ok(worst < 1.2, "slid at " + worst + " radians");
+  }
+});
+
+test("a drift works the same with the drift button and no throttle", () => {
+  const w = cruising(0);
+  drive(w, 2, { steer: 1, drift: true });
+  assert.equal(w.cars[0].drifting, true);
+});
+
+test("ordinary driving without drift or boost is unchanged", () => {
+  const w = flat("road");
+  drive(w, 15, { throttle: 1, steer: 0.2 });
+  const car = w.cars[0];
+  assert.equal(car.drifting, false);
+  assert.equal(car.boosting, false);
+  assert.ok(speedOf(car) <= T().topSpeed + 0.01);
+  assert.ok(Math.abs(car.boostMeter - Math.min(1, w.cars[0].boostMeter)) < 1e-9);
+});
+
+test("boost makes the car clearly faster: more acceleration and a higher top speed", () => {
+  const plain = flat("road"), boosted = flat("road");
+  boosted.cars[0].boostMeter = 1;
+  drive(plain, 2, { throttle: 1 });
+  drive(boosted, 2, { throttle: 1, boost: true });
+  assert.ok(speedOf(boosted.cars[0]) > speedOf(plain.cars[0]) * 1.25);
+  const w = cruising(1, T().topSpeed);
+  drive(w, 3, { throttle: 1, boost: true });
+  assert.equal(w.cars[0].boosting, true);
+  assert.ok(speedOf(w.cars[0]) > T().topSpeed * 1.3, "boosted top speed " + speedOf(w.cars[0]));
+});
+
+test("boost spends the meter while held, and only then", () => {
+  const w = cruising(1);
+  drive(w, 1, { throttle: 1 });
+  assert.ok(w.cars[0].boostMeter >= 1 - 1e-9, "spent without boost");
+  drive(w, 1, { throttle: 1, boost: true });
+  assert.ok(Math.abs(w.cars[0].boostMeter - (1 - (T().boostDrain - T().boostRecharge))) < 0.02, "meter " + w.cars[0].boostMeter);
+});
+
+test("a full meter lasts a few seconds of boost", () => {
+  const w = cruising(1);
+  let seconds = 0;
+  while (seconds < 30) {
+    S.advance(w, [{ ...S.noControls(), throttle: 1, boost: true }], 1 / 60);
+    seconds += 1 / 60;
+    if (!w.cars[0].boosting) break;
+  }
+  assert.ok(seconds > 2.5 && seconds < 8, "lasted " + seconds);
+});
+
+test("when the meter runs out, boost stops and speed eases back to normal", () => {
+  const w = cruising(0.3, T().topSpeed);
+  let before = speedOf(w.cars[0]);
+  let biggestDrop = 0;
+  for (let i = 0; i < 60 * 8; i++) {
+    S.advance(w, [{ ...S.noControls(), throttle: 1, boost: true }], 1 / 60);
+    const v = speedOf(w.cars[0]);
+    biggestDrop = Math.max(biggestDrop, before - v);
+    before = v;
+  }
+  // The meter creeps back up while boost is held, so it can switch on and off; speed stays smooth.
+  assert.ok(biggestDrop < 0.8, "speed fell " + biggestDrop + " in one step");
+  const done = cruising(0, T().topSpeed * 1.4);
+  drive(done, 6, { throttle: 1, boost: true });
+  assert.ok(speedOf(done.cars[0]) < T().topSpeed * 1.1, "still fast: " + speedOf(done.cars[0]));
+});
+
+test("boost with an empty meter does nothing", () => {
+  const w = cruising(0, T().topSpeed);
+  drive(w, 1, { throttle: 1, boost: true });
+  assert.ok(speedOf(w.cars[0]) <= T().topSpeed + 0.01);
+  assert.equal(w.cars[0].boosting, false);
+});
+
+test("boost and drift together work, and frame rate still does not matter", () => {
+  const a = cruising(0.5), b = cruising(0.5);
+  const c = { ...S.noControls(), throttle: 1, steer: 0.6, drift: true, boost: true };
+  for (let i = 0; i < 120; i++) S.advance(a, [c], 1 / 30);
+  for (let i = 0; i < 480; i++) S.advance(b, [c], 1 / 120);
+  assert.ok(Math.abs(a.cars[0].x - b.cars[0].x) < 0.01);
+  assert.ok(Math.abs(a.cars[0].boostMeter - b.cars[0].boostMeter) < 0.001);
+});
+
 // ---- Drawing the island ----
 
 // A pretend canvas that writes down every point drawn, with its colours, as world positions.
@@ -489,4 +679,66 @@ test("drawing only touches what is near the camera", async () => {
   }
   assert.ok(busiest < 6000, "drawing took " + busiest + " canvas calls");
   assert.ok(world.map.objects.length * 3 > busiest, "should be far less than drawing everything");
+});
+
+// ---- Skid marks (only drawn; the simulation never sees them) ----
+
+// Slide a car along a straight line, as if drifting, and let the skid marks note it.
+function slideAcross(world, skids, K, metres, drifting = true) {
+  const car = world.cars[0];
+  for (let m = 0; m < metres; m += 0.25) {
+    car.x += 0.25;
+    car.heading = 0.4;
+    car.drifting = drifting;
+    K.recordSkids(skids, world);
+  }
+}
+
+test("skid marks appear only while the car is drifting", async () => {
+  const K = await loadSkids();
+  const w = S.createWorld();
+  const skids = K.createSkids();
+  slideAcross(w, skids, K, 30, false);
+  assert.equal(K.skidCount(skids), 0);
+  slideAcross(w, skids, K, 30, true);
+  assert.ok(K.skidCount(skids) > 10);
+});
+
+test("there is a limit on how many skid marks are kept", async () => {
+  const K = await loadSkids();
+  const w = S.createWorld();
+  const skids = K.createSkids();
+  slideAcross(w, skids, K, 20000);
+  assert.ok(K.skidCount(skids) > 0);
+  assert.ok(K.skidCount(skids) <= S.TUNING.skidMarks, "kept " + K.skidCount(skids));
+});
+
+test("skid marks stay put on the ground as the camera moves", async () => {
+  const R = await loadRender();
+  const K = await loadSkids();
+  const w = S.createWorld();
+  const skids = K.createSkids();
+  const car = w.cars[0];
+  car.x = -3000; car.y = -3000;
+  slideAcross(w, skids, K, 60);
+  const mid = [car.x - 30, car.y - 12];
+  let total = 0;
+  for (const [dx, dy] of [[13.37, 0], [0, -9.13], [-18.4, 11.2]]) {
+    const seen = (camX, camY) => {
+      const v = { ...View(w, camX, camY), skids };
+      const r = recorder(v.camera, v.width, v.height);
+      R.renderTopDown({ ...v, cx: r.cx });
+      return r.marks.filter((m) => m.style && String(m.style).startsWith("stroke"));
+    };
+    const [x, y] = mid;
+    const a = seen(x, y), b = seen(x + dx, y + dy);
+    const lo = [Math.max(x, x + dx) - 960 / 14 + 20, Math.max(y, y + dy) - 600 / 14 + 20];
+    const hi = [Math.min(x, x + dx) + 960 / 14 - 20, Math.min(y, y + dy) + 600 / 14 - 20];
+    const inside = (m) => m.pts.some(([px, py]) => px > lo[0] && px < hi[0] && py > lo[1] && py < hi[1]);
+    const key = (m) => m.name + "|" + m.style + "|" + m.pts.map((p) => Math.round(p[0] * 1000) / 1000 + "," + Math.round(p[1] * 1000) / 1000).join(";");
+    const ka = a.filter(inside).map(key).sort(), kb = b.filter(inside).map(key).sort();
+    total += ka.length;
+    assert.deepEqual(ka, kb, `skid marks changed when the camera moved by ${dx}, ${dy}`);
+  }
+  assert.ok(total > 10, "no skid marks were drawn");
 });
