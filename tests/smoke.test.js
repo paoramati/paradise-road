@@ -41,7 +41,7 @@ const speed = async (page) => Number(await page.locator("#speed").textContent())
 test("title screen shows the name, controls and a Play button", async (t) => {
   const { page } = await open(t);
   const text = await page.locator("#msg").innerText();
-  assert.match(text, /Zenon's Racing Game/);
+  assert.match(text, /Alpha Road/);
   assert.match(text, /arrow/i);
   assert.equal(await page.locator("#play").isVisible(), true);
 });

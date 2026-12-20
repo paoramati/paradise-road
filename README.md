@@ -1,6 +1,6 @@
-# Zenon game template
+# Alpha Road
 
-A starting point for Zenon's games: TypeScript + Vite, drawn on a canvas, no runtime dependencies. It begins as a tiny star-catching game.
+An open-world arcade driving game: TypeScript + Vite, drawn on a canvas, no runtime dependencies.
 
 - New game: see [NEW-GAME.md](NEW-GAME.md)
 - Working on it: see [HACKING.md](HACKING.md)
