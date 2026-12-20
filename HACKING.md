@@ -20,7 +20,7 @@ Search `src/` for `TWEAK ME` (they are in `src/data/tuning.ts`). Change one numb
 | `src/data/`      | numbers, colours and the map (`tuning.ts`, `map.ts`)                 |
 | `src/sim/`       | how the game plays: cars, map, the world. Runs with no browser       |
 | `src/camera/`    | a camera follows one car and only reads the world                    |
-| `src/input/`     | keyboard (and later other devices), all making the same controls     |
+| `src/input/`     | keyboard, Xbox controller and touch, all making the same controls   |
 | `src/render/`    | drawing. `topdown.ts` draws the world; `ground.ts`, `roads.ts`, `scenery.ts`, `car.ts` and `minimap.ts` help |
 | `src/ui/`        | the speed readout and the title screen                               |
 | `src/audio/`     | sounds                                                               |

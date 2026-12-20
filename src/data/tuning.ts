@@ -25,6 +25,12 @@ export const TUNING = {
   beachWidth: 16, // metres of sand along the shore
 };
 
+// TWEAK ME: the controller. Sticks and triggers rest a little off zero, so tiny pushes are ignored.
+export const INPUT = {
+  stickDeadZone: 0.15, // how far the stick must move before the car steers (0 to 1)
+  triggerDeadZone: 0.08, // how far a trigger must be pressed before it counts
+};
+
 // TWEAK ME: the colours.
 export const COLOURS = {
   grass: "#7ed957",

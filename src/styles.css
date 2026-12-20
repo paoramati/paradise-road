@@ -64,3 +64,166 @@ button {
   color: #1b1f3b;
   cursor: pointer;
 }
+
+/* Title and pause screen */
+.msg h2 {
+  margin: 0 0 8px;
+}
+.msg h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: #ffd23f;
+}
+.msg p {
+  margin: 0;
+  line-height: 1.45;
+}
+.controls {
+  display: flex;
+  gap: 40px;
+  margin-bottom: 16px;
+  text-align: left;
+}
+.resume-hint {
+  display: none;
+  margin-bottom: 16px !important;
+  font-size: 20px;
+}
+.msg.paused .controls {
+  display: none;
+}
+.msg.paused .resume-hint {
+  display: block;
+}
+
+/* On-screen touch buttons: only while touch is the device in use */
+.touch {
+  display: none;
+}
+body.touch-on .touch {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+body.touch-on .touch button {
+  pointer-events: auto;
+}
+.touch button {
+  --b: clamp(52px, 14vmin, 88px);
+  position: absolute;
+  width: var(--b);
+  height: var(--b);
+  padding: 0;
+  font-size: clamp(12px, 3.2vmin, 18px);
+  border-radius: 50%;
+  background: #ffffff55;
+  color: #fff;
+  border: 3px solid #ffffffaa;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.touch button.down {
+  background: #ffd23fcc;
+  color: #1b1f3b;
+}
+.touch [data-act="view"] {
+  left: 12px;
+  top: 12px;
+}
+.touch [data-act="pause"] {
+  left: calc(12px + var(--b, 52px) + 10px);
+  top: 12px;
+}
+.touch [data-act="left"] {
+  left: 12px;
+  bottom: 12px;
+}
+.touch [data-act="right"] {
+  left: calc(12px + var(--b, 52px) + 10px);
+  bottom: 12px;
+}
+.touch [data-act="drift"] {
+  right: calc(12px + var(--b, 52px) + 10px);
+  bottom: calc(12px + var(--b, 52px) + 10px);
+}
+.touch [data-act="boost"] {
+  right: 12px;
+  bottom: calc(12px + var(--b, 52px) + 10px);
+}
+.touch [data-act="down"] {
+  right: calc(12px + var(--b, 52px) + 10px);
+  bottom: 12px;
+}
+.touch [data-act="up"] {
+  right: 12px;
+  bottom: 12px;
+}
+/* With touch buttons out, the speed sits top middle and the map top right, clear of every button */
+body.touch-on {
+  padding: 0;
+}
+body.touch-on h1 {
+  display: none;
+}
+body.touch-on .board {
+  max-width: min(100vw, 160vh);
+}
+body.touch-on canvas {
+  border-radius: 0;
+}
+/* Phones and tablets get the big, edge-to-edge layout from the start */
+@media (pointer: coarse) {
+  body {
+    padding: 0;
+  }
+  h1 {
+    display: none;
+  }
+  .board {
+    max-width: min(100vw, 160vh);
+  }
+  canvas,
+  .msg {
+    border-radius: 0;
+  }
+}
+body.touch-on .hud {
+  left: 50%;
+  bottom: auto;
+  top: 8px;
+  transform: translateX(-50%);
+  font-size: 16px;
+}
+body.touch-on .hud b {
+  font-size: 30px;
+}
+body.touch-on #minimap {
+  right: 8px;
+  bottom: auto;
+  top: 8px;
+  width: min(220px, 22%);
+}
+body.touch-on .msg {
+  border-radius: 0;
+}
+@media (max-height: 480px) {
+  .controls {
+    gap: 24px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .msg h2 {
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+  .msg h3 {
+    font-size: 14px;
+  }
+  .msg button {
+    font-size: 18px;
+    padding: 6px 24px;
+  }
+}

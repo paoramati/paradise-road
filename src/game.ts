@@ -4,7 +4,9 @@ import { createWorld } from "./sim/world";
 import type { Camera, World } from "./types";
 
 export interface Game {
-  playing: boolean;
+  started: boolean; // false until Play is pressed the first time
+  playing: boolean; // true while the world is running (false on the title screen and when paused)
+  viewPresses: number; // how many times the view button has been pressed (a later step switches views)
   world: World;
   cameras: Camera[]; // one per car, same order
 }
@@ -14,8 +16,16 @@ function fresh(): Pick<Game, "world" | "cameras"> {
   return { world, cameras: world.cars.map((_, i) => createCamera(world, i)) };
 }
 
-export const game: Game = { playing: false, ...fresh() };
+export const game: Game = { started: false, playing: false, viewPresses: 0, ...fresh() };
 
 export function startGame() {
-  Object.assign(game, fresh(), { playing: true });
+  Object.assign(game, fresh(), { started: true, playing: true, viewPresses: 0 });
+}
+
+export function pauseGame() {
+  game.playing = false;
+}
+
+export function resumeGame() {
+  if (game.started) game.playing = true;
 }
