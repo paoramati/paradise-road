@@ -226,6 +226,25 @@ test("the most recently used device wins, in either direction", async (t) => {
   assert.ok((await speed(page)) > 10, "controller takes back over");
 });
 
+test("the pause screen shows the controls, and fits on desktop and on a phone held sideways", async (t) => {
+  const desktop = await open(t);
+  const phone = await openTouch(t, { width: 740, height: 360 });
+  for (const [name, { page }] of Object.entries({ desktop, phone })) {
+    await page.locator("#play").click();
+    await page.locator("#msg").waitFor({ state: "hidden" });
+    await page.keyboard.press("Escape");
+    await page.locator("#msg").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#title").innerText(), "Paused");
+    assert.match(await page.locator("#msg .controls").innerText(), /Keyboard[^]*Controller/);
+    const board = await page.locator("#msg").boundingBox();
+    for (const id of ["#title", "#msg .controls", "#play"]) {
+      const b = await page.locator(id).boundingBox();
+      assert.ok(b.y >= board.y && b.y + b.height <= board.y + board.height, `${id} should fit on ${name}`);
+    }
+    if (process.env.SHOTDIR) await page.screenshot({ path: `${process.env.SHOTDIR}/pause-controls-${name}.png` });
+  }
+});
+
 test("Esc pauses and resumes from the keyboard, Enter starts", async (t) => {
   const { page } = await open(t);
   const key = async (k) => { await page.keyboard.press(k); await page.waitForTimeout(150); };
