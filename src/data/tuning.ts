@@ -43,6 +43,7 @@ export const TUNING = {
   smashCone: 0.02, // share of speed a smashed cone costs
   smashBush: 0.06, // share of speed a smashed bush costs
   smashFence: 0.05, // share of speed a smashed fence costs
+  smashBarrier: 0.18, // share of speed smashing through a barrier segment costs (it is sturdier than a fence)
   smashPieces: 500, // the most broken pieces kept on the ground (the oldest vanish first)
   roadHalfWidth: 14, // metres from the middle of Alpha Road to its edge
   lookAhead: 0.5, // how far ahead the camera looks: 0 keeps the car in the middle, 1 puts it at the edge
@@ -59,6 +60,14 @@ export const TUNING = {
   engineIdlePitch: 55, // engine note at a standstill, in hertz
   engineRevRange: 260, // how much higher the engine note gets at top speed, in hertz
   engineVolume: 0.09, // how loud the engine note is
+  engineDetune: 9, // cents apart the two engine oscillators are tuned, for a fuller growl
+  engineSubVolume: 0.8, // the low "grunt" oscillator's share of the engine volume (0 to 1, an octave down)
+  engineFilterBase: 350, // the engine's muffled low-rev tone, in hertz (the filter cutoff at a standstill)
+  engineFilterRange: 2400, // how much brighter the engine note gets at top speed, in hertz
+  engineGrowl: 6, // how much the engine note is distorted, for grit rather than a clean tone (0 is clean)
+  engineLfoRate: 9, // how fast the engine "chugs" at a standstill, in pulses per second
+  engineLfoRange: 24, // how many more pulses per second at top speed
+  engineLfoDepth: 0.35, // how deep each chug dips the volume (0 none, 1 silent between chugs)
   driftVolume: 0.06, // how loud the tyre slide is at a full-on drift
   boostPitch: 140, // the boost note, in hertz
   boostVolume: 0.07, // how loud the boost note is at full power

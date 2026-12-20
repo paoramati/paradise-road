@@ -29,7 +29,9 @@ const smashCost = (kind: ObjectKind) =>
     ? TUNING.smashCone
     : kind === "bush"
       ? TUNING.smashBush
-      : TUNING.smashFence;
+      : kind === "barrier"
+        ? TUNING.smashBarrier
+        : TUNING.smashFence;
 
 const maxSpeed = () => TUNING.topSpeed * TUNING.boostTopSpeed;
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));

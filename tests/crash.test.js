@@ -9,7 +9,7 @@ let S;
 before(async () => (S = await loadSim()));
 after(() => close());
 
-const SOLID = ["building", "tree", "barrier"];
+const SOLID = ["building", "tree"];
 const obj = (id, kind, shape) => ({
   id,
   kind,
@@ -210,17 +210,28 @@ test("a glancing hit slides along the wall and the car keeps going", () => {
   assert.ok(speedOf(car) > 30, "speed " + speedOf(car));
 });
 
-test("barriers and big trees bounce the car too", () => {
-  for (const o of [
-    capsule(1, "barrier", 100, -30, 100, 30, 1.2),
-    circle(1, "tree", 100, 0, 3),
-  ]) {
-    const w = arena([o]);
-    const car = place(w, 0, 0, 0, 80);
-    run(w, 3, { throttle: 1, boost: true });
-    assert.ok(car.x < 100, o.kind + ": went through");
-    assert.ok(speedOf(car) < 20, o.kind);
+test("big trees bounce the car", () => {
+  const o = circle(1, "tree", 100, 0, 3);
+  const w = arena([o]);
+  const car = place(w, 0, 0, 0, 80);
+  run(w, 3, { throttle: 1, boost: true });
+  assert.ok(car.x < 100, o.kind + ": went through");
+  assert.ok(speedOf(car) < 20, o.kind);
+});
+
+test("a barrier smashes rather than stopping the car", () => {
+  const o = capsule(1, "barrier", 100, -30, 100, 30, 1.2);
+  const w = arena([o]);
+  const car = place(w, 0, 0, 0, 80);
+  let smash = null;
+  for (let t = 0; t < 180; t++) {
+    step(w, { throttle: 1, boost: true });
+    for (const e of w.events) if (e.type === "smash") smash = e;
   }
+  assert.ok(smash, "driving into a barrier should smash it");
+  assert.equal(smash.kind, "barrier");
+  assert.ok(w.smashed.has(1), "the barrier should stay broken");
+  assert.ok(car.x > 100, "the car should carry on through a broken barrier");
 });
 
 test("the car sits still against a wall with no jitter while the throttle is held", () => {
@@ -248,8 +259,8 @@ test("nothing solid can be passed through, at much higher speeds than the booste
   try {
     for (const top of [55, 150, 500, 2000]) {
       S.TUNING.topSpeed = top;
+      // The barrier is not in this list: it is meant to smash rather than stay solid at any speed.
       for (const o of [
-        capsule(1, "barrier", 60, -20, 60, 20, 1.2),
         circle(1, "tree", 60, 0, 2.4),
         box(1, 60, 0, 3, 30),
       ]) {
@@ -289,7 +300,7 @@ test("nothing solid can be passed through, at much higher speeds than the booste
   }
 });
 
-test("a very fast car cannot skip over the barrier on the real island either", () => {
+test("a very fast car smashes through the barrier on the real island rather than silently skipping over it", () => {
   const w = S.createWorld();
   const barrier = w.map.objects.find((o) => o.kind === "barrier");
   const s = barrier.shape;
@@ -309,12 +320,13 @@ test("a very fast car cannot skip over the barrier on the real island either", (
       heading,
       900,
     );
-    let worst = 0;
+    let smash = null;
     for (let t = 0; t < 120; t++) {
       step(w, { throttle: 1, boost: true });
-      worst = Math.max(worst, sink(w));
+      for (const e of w.events) if (e.type === "smash" && e.id === barrier.id) smash = e;
     }
-    assert.ok(worst < SINK_OK);
+    assert.ok(smash, "a fast car should register smashing the barrier, not silently skip over it");
+    assert.ok(w.smashed.has(barrier.id));
     assert.ok(
       (car.x - mx) * nx + (car.y - my) * ny > 0,
       "ended up on the far side of the barrier",
