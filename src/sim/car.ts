@@ -7,7 +7,7 @@ export function createCar(x: number, y: number, heading: number): Car {
 }
 
 export function stepCar(car: Car, c: Controls, map: GameMap, dt: number) {
-  const onGrass = map.surfaceAt(car.x, car.y) !== "road";
+  const surface = map.surfaceAt(car.x, car.y);
 
   // Boost: while held and the meter lasts, it pushes harder and raises the top speed.
   if (!c.boost) car.boostLocked = false;
@@ -16,9 +16,12 @@ export function stepCar(car: Car, c: Controls, map: GameMap, dt: number) {
   car.boosting = boosting;
   const ease = 1 - Math.exp(-TUNING.boostEase * dt);
   car.boostLevel += ((boosting ? 1 : 0) - car.boostLevel) * ease;
+  // How much the ground slows the car: 0 on road, 1 on grass. Boost powers through grass.
+  const rough =
+    surface === "road" ? 0 : surface === "grass" ? 1 - TUNING.boostGrass * car.boostLevel : 1;
   const top =
     TUNING.topSpeed *
-    (onGrass ? TUNING.grassSpeed : 1) *
+    (1 - (1 - TUNING.grassSpeed) * rough) *
     (1 + (TUNING.boostTopSpeed - 1) * car.boostLevel);
   const push = (boosting ? 1 : c.throttle) * (1 + (TUNING.boostAccel - 1) * car.boostLevel);
 
@@ -83,7 +86,7 @@ export function stepCar(car: Car, c: Controls, map: GameMap, dt: number) {
     vf = Math.abs(vf) <= slow ? 0 : vf - Math.sign(vf) * slow;
   }
   if (vf > top) vf = Math.max(top, vf - TUNING.grassDrag * 3 * dt);
-  if (onGrass) vf -= vf * Math.min(1, (TUNING.grassDrag / 10) * dt);
+  vf -= vf * Math.min(1, (TUNING.grassDrag / 10) * rough * dt);
 
   car.vx = vf * fx - vl * fy;
   car.vy = vf * fy + vl * fx;

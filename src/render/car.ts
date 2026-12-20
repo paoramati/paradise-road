@@ -15,7 +15,7 @@ export function drawCar(v: View, car: Car) {
   if (car.boostLevel > 0.02) {
     // Twin flames out of the back, flickering while boost is on.
     const flicker = 0.8 + 0.2 * Math.sin(v.world.time * 70) + 0.1 * Math.sin(v.world.time * 113);
-    const len = (1.2 + 4.2 * car.boostLevel) * flicker;
+    const len = (1.6 + 5.6 * car.boostLevel) * flicker;
     for (const side of [-0.6, 0.6]) {
       for (const [colour, scale] of [[COLOURS.flame, 1], [COLOURS.flameCore, 0.55]] as const) {
         cx.fillStyle = colour;

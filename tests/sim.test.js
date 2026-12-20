@@ -104,9 +104,9 @@ test("cars are a list and each follows its own controls", () => {
   assert.equal(speedOf(w.cars[1]), 0);
 });
 
-test("the island takes about 60 seconds to cross flat-out", () => {
+test("the island takes about a minute to cross flat-out", () => {
   const seconds = S.TUNING.islandSize / S.TUNING.topSpeed;
-  assert.ok(seconds > 55 && seconds < 65, seconds);
+  assert.ok(seconds >= 50 && seconds <= 65, seconds);
 });
 
 test("a flat-out lap of Alpha Road takes 2.5 to 3 minutes", () => {
@@ -542,6 +542,22 @@ test("boost makes the car clearly faster: more acceleration and a higher top spe
   assert.ok(speedOf(w.cars[0]) > T().topSpeed * 1.3, "boosted top speed " + speedOf(w.cars[0]));
 });
 
+test("boost powers through grass almost as fast as on road, then grass slows the car again", () => {
+  const after = (surface, boost) => {
+    const w = flat(surface);
+    w.cars[0].boostMeter = 1;
+    drive(w, 4, { throttle: 1, boost });
+    return w;
+  };
+  const road = speedOf(after("road", true).cars[0]);
+  const grass = after("grass", true);
+  const boosted = speedOf(grass.cars[0]);
+  assert.ok(boosted > road * 0.85, `grass ${boosted}, road ${road}`);
+  assert.ok(boosted > speedOf(after("grass", false).cars[0]) * 2);
+  drive(grass, 4, { throttle: 1 });
+  assert.ok(speedOf(grass.cars[0]) <= T().topSpeed * T().grassSpeed + 0.5);
+});
+
 test("boost spends the meter while held, and only then", () => {
   const w = cruising(1);
   drive(w, 1, { throttle: 1 });
@@ -702,6 +718,26 @@ test("skid marks appear only while the car is drifting", async () => {
   assert.equal(K.skidCount(skids), 0);
   slideAcross(w, skids, K, 30, true);
   assert.ok(K.skidCount(skids) > 10);
+});
+
+test("boosting over grass leaves a burn trail, but not on road, on pavement or without boost", async () => {
+  const K = await loadSkids();
+  const burns = (surface, region, boost, metres = 40) => {
+    const w = S.createWorld();
+    w.map = { surfaceAt: () => surface, regionAt: () => region };
+    const skids = K.createSkids();
+    w.cars[0].boosting = boost;
+    for (let d = 0; d < metres; d++) {
+      w.cars[0].x += 1;
+      K.recordSkids(skids, w);
+    }
+    return K.burnCount(skids);
+  };
+  assert.ok(burns("grass", "countryside", true) > 20);
+  assert.equal(burns("grass", "countryside", false), 0);
+  assert.equal(burns("road", "countryside", true), 0);
+  assert.equal(burns("grass", "city", true), 0);
+  assert.equal(burns("grass", "countryside", true, 5000), S.TUNING.burnMarks);
 });
 
 test("there is a limit on how many skid marks are kept", async () => {

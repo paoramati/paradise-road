@@ -445,6 +445,23 @@ test("boost button (Shift) spends the meter and makes the car much faster", asyn
   assert.deepEqual([...plain.errors, ...fast.errors], []);
 });
 
+test("boosting across grass runs cleanly", async (t) => {
+  const { page, errors } = await open(t);
+  await page.locator("#play").click();
+  await page.keyboard.down("ArrowUp");
+  await page.waitForTimeout(1200);
+  await page.keyboard.down("ArrowLeft");
+  await page.waitForTimeout(450);
+  await page.keyboard.up("ArrowLeft");
+  await page.waitForTimeout(700);
+  await page.keyboard.down("Shift");
+  await page.waitForTimeout(700);
+  await page.keyboard.down("ArrowRight");
+  await page.waitForTimeout(900);
+  if (process.env.SHOTDIR) await page.screenshot({ path: `${process.env.SHOTDIR}/t6-burn-trail.png` });
+  assert.deepEqual(errors, []);
+});
+
 test("holding drift and steering fills the meter and leaves skid marks", async (t) => {
   const { page, errors } = await open(t);
   await page.locator("#play").click();
