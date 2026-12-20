@@ -1,19 +1,13 @@
-// The numbers above the game, and the start / game over message.
+// The numbers over the game and the title screen.
 import { $ } from "../core/canvas";
-import { bestScore, saveBest } from "./records";
-import { G } from "../state";
+import { game, startGame } from "../game";
 
-let wasPlaying = false;
+export function listenForMenu() {
+  $("play").addEventListener("click", startGame);
+}
 
 export function ui() {
-  if (wasPlaying && !G.playing) {
-    saveBest(G.score);
-    $("title").textContent = "Game over! You caught " + G.score;
-    $("play").textContent = "Play again";
-  }
-  wasPlaying = G.playing;
-  $("score").textContent = String(G.score);
-  $("lives").textContent = String(G.lives);
-  $("best").textContent = String(bestScore());
-  $("msg").hidden = G.playing;
+  const car = game.world.cars[0];
+  $("speed").textContent = String(Math.round(Math.hypot(car.vx, car.vy) * 3.6));
+  $("msg").hidden = game.playing;
 }
