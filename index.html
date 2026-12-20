@@ -16,8 +16,40 @@
       </div>
       <div id="msg" class="msg">
         <h2 id="title">Alpha Road</h2>
-        <p>Steer: arrow keys or A / D<br />Accelerate: Up or W<br />Brake and reverse: Down or S</p>
+        <div class="controls">
+          <div>
+            <h3>Keyboard</h3>
+            <p>
+              Steer: arrow keys or A / D<br />Accelerate: Up or W<br />Brake and reverse: Down or S<br />Drift: Space<br />Boost:
+              Shift<br />Change view: V<br />Pause: Esc
+            </p>
+          </div>
+          <div>
+            <h3>Controller</h3>
+            <p>
+              Steer: left stick<br />Accelerate: RT<br />Brake and reverse: LT<br />Drift: A<br />Boost: B<br />Change view:
+              Y<br />Pause: Menu
+            </p>
+          </div>
+        </div>
+        <p class="resume-hint">Press Esc, Menu or Resume to carry on.</p>
         <button id="play" type="button">Play</button>
+      </div>
+      <div id="touch" class="touch" aria-label="Touch controls">
+        <div class="t-top">
+          <button type="button" data-act="view" aria-label="Change view">View</button>
+          <button type="button" data-act="pause" aria-label="Pause">Pause</button>
+        </div>
+        <div class="t-steer">
+          <button type="button" data-act="left" aria-label="Steer left">&#9664;</button>
+          <button type="button" data-act="right" aria-label="Steer right">&#9654;</button>
+        </div>
+        <div class="t-pedals">
+          <button type="button" data-act="drift">Drift</button>
+          <button type="button" data-act="boost">Boost</button>
+          <button type="button" data-act="down">Brake</button>
+          <button type="button" data-act="up">Go</button>
+        </div>
       </div>
     </div>
     <script type="module" src="/src/main.ts"></script>

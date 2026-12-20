@@ -1,6 +1,7 @@
 // Arrow keys and WASD, turned into the same Controls every device makes.
 import { noControls } from "../sim/controls";
 import type { Controls } from "../types";
+import type { Action } from "./gamepad";
 
 const KEYS: Record<string, string> = {
   ArrowLeft: "left",
@@ -16,8 +17,17 @@ const KEYS: Record<string, string> = {
   ShiftRight: "boost",
 };
 
+const ONE_OFF: Record<string, Action> = { KeyV: "view", Escape: "pause", Enter: "confirm" };
+
 export interface InputDevice {
+  name: "keyboard" | "gamepad" | "touch";
+  /** Called once a frame before anything is read. */
+  poll(): void;
   read(): Controls;
+  /** One-off presses (view, pause, confirm) since the last call. */
+  takeActions(): Action[];
+  /** Let go of everything, so nothing stays stuck after a pause or lost focus. */
+  release(): void;
   /** When the player last used this device (ms), for "most recent device wins". */
   lastUsed(): number;
 }
@@ -25,7 +35,14 @@ export interface InputDevice {
 export function createKeyboard(): InputDevice {
   const held = new Set<string>();
   let used = 0;
+  let actions: Action[] = [];
   const set = (e: KeyboardEvent, down: boolean) => {
+    const once = ONE_OFF[e.code];
+    if (once && down && !e.repeat) {
+      actions.push(once);
+      used = performance.now();
+      if (once !== "confirm") e.preventDefault();
+    }
     const action = KEYS[e.code];
     if (!action) return;
     e.preventDefault();
@@ -38,6 +55,14 @@ export function createKeyboard(): InputDevice {
   addEventListener("keyup", (e) => set(e, false));
   addEventListener("blur", () => held.clear());
   return {
+    name: "keyboard",
+    poll() {},
+    release: () => held.clear(),
+    takeActions() {
+      const a = actions;
+      actions = [];
+      return a;
+    },
     lastUsed: () => used,
     read() {
       const c = noControls();
