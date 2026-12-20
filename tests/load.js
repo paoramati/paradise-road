@@ -16,5 +16,6 @@ async function loadSim() {
   return { ...world, ...tuning, ...controls, ...map };
 }
 async function loadCamera() { return server.ssrLoadModule("/src/camera/camera.ts"); }
+async function loadGround() { return server.ssrLoadModule("/src/render/ground.ts"); }
 const close = () => server?.close();
-module.exports = { loadSim, loadCamera, close };
+module.exports = { loadSim, loadCamera, loadGround, close };

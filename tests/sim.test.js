@@ -1,7 +1,7 @@
 // The simulation with no browser: controls go in, a world comes out.
 const assert = require("node:assert/strict");
 const { after, before, test } = require("node:test");
-const { loadSim, loadCamera, close } = require("./load.js");
+const { loadSim, loadCamera, loadGround, close } = require("./load.js");
 
 let S;
 before(async () => (S = await loadSim()));
@@ -152,4 +152,32 @@ test("the car stays well inside the picture at top speed, whichever way it goes"
       assert.ok(sx < view.width * 0.4 && sy < view.height * 0.4, `car at ${sx}, ${sy} from the middle`);
     }
   }
+});
+
+test("grass keeps its colour as the camera moves over it", async () => {
+  const { drawGround } = await loadGround();
+  const width = 960, height = 600, zoom = 7;
+  // Is this spot in the world dark grass, seen from a camera at (x, y)?
+  const isDark = (spot, x, y) => {
+    let dark = false;
+    const px = (spot.x - x) * zoom + width / 2, py = (spot.y - y) * zoom + height / 2;
+    const cx = new Proxy({}, {
+      get: (_, name) => (...a) => {
+        if (name !== "fillRect" || (a[2] === width && a[3] === height)) return;
+        if (px >= a[0] && px < a[0] + a[2] && py >= a[1] && py < a[1] + a[3]) dark = true;
+      },
+      set: () => true,
+    });
+    drawGround({ cx, camera: { car: 0, x, y, leadX: 0, leadY: 0, zoom }, width, height });
+    return dark;
+  };
+  const spots = [{ x: 10, y: 10 }, { x: 40, y: 10 }, { x: -10, y: 10 }, { x: 10, y: -10 }];
+  for (const spot of spots) {
+    const first = isDark(spot, spot.x, spot.y);
+    for (let d = -40; d <= 40; d += 4) {
+      assert.equal(isDark(spot, spot.x + d, spot.y), first, `flashed at x ${d}`);
+      assert.equal(isDark(spot, spot.x, spot.y + d), first, `flashed at y ${d}`);
+    }
+  }
+  assert.notEqual(isDark(spots[0], 0, 0), isDark(spots[1], 0, 0));
 });
