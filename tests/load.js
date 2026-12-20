@@ -30,5 +30,8 @@ async function loadGround() { return server.ssrLoadModule("/src/render/ground.ts
 async function loadSkids() { return server.ssrLoadModule("/src/render/skids.ts"); }
 async function loadSmashes() { return server.ssrLoadModule("/src/render/smashes.ts"); }
 async function loadRender() { return server.ssrLoadModule("/src/render/topdown.ts"); }
+async function loadMarkings() { return server.ssrLoadModule("/src/render/markings.ts"); }
+async function loadRoadDrawing() { return server.ssrLoadModule("/src/render/roads.ts"); }
+async function loadFurniture() { return server.ssrLoadModule("/src/sim/furniture.ts"); }
 const close = () => server?.close();
-module.exports = { loadInput, loadSim, loadCamera, loadGround, loadRender, loadSkids, loadSmashes, close };
+module.exports = { loadInput, loadSim, loadCamera, loadGround, loadRender, loadSkids, loadSmashes, loadMarkings, loadRoadDrawing, loadFurniture, close };

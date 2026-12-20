@@ -31,7 +31,9 @@ const smashCost = (kind: ObjectKind) =>
       ? TUNING.smashBush
       : kind === "barrier"
         ? TUNING.smashBarrier
-        : TUNING.smashFence;
+        : kind === "sign" || kind === "chevron" || kind === "light"
+          ? TUNING.smashSign
+          : TUNING.smashFence;
 
 const maxSpeed = () => TUNING.topSpeed * TUNING.boostTopSpeed;
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));

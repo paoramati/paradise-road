@@ -1,6 +1,6 @@
 // A small map of the island: the roads, and the car with its nose showing which way it faces.
 import { COLOURS } from "../data/tuning";
-import type { GameMap, World } from "../types";
+import type { GameMap, Road, World } from "../types";
 
 export const MINIMAP_WIDTH = 220;
 export const MINIMAP_HEIGHT = 190;
@@ -32,15 +32,33 @@ export function paintIslandMap(cx: CanvasRenderingContext2D, map: GameMap) {
   cx.fill();
   cx.lineJoin = "round";
   cx.lineCap = "round";
-  for (const [extra, colour] of [[1.4, COLOURS.roadEdge], [0, COLOURS.road]] as const)
-    for (const road of map.roads) {
-      cx.beginPath();
-      road.points.forEach((p, i) => (i ? cx.lineTo(x(p.x), y(p.y)) : cx.moveTo(x(p.x), y(p.y))));
-      cx.lineWidth = Math.max(1, road.halfWidth * 2 * scale) + extra;
-      cx.strokeStyle = colour;
-      cx.stroke();
+  // Side ways first and Alpha Road last, so the big roads stay clear. Back alleys have no pale edge.
+  const order = [...map.roads].filter((r) => r.kind !== "slip" && r.kind !== "layby").sort((a, b) => weight(a) - weight(b));
+  const roads = (extra: number, colour: (r: Road) => string, list: Road[]) => {
+    for (const road of list)
+      for (let i = 0; i + 1 < road.points.length; i++) {
+        const a = road.points[i];
+        const b = road.points[i + 1];
+        cx.beginPath();
+        cx.moveTo(x(a.x), y(a.y));
+        cx.lineTo(x(b.x) + (a.x === b.x && a.y === b.y ? 0.01 : 0), y(b.y));
+        cx.lineWidth = Math.max(road.kind === "lane" ? 0.6 : 1.1, (a.half + b.half) * scale) + extra;
+        cx.strokeStyle = colour(road);
+        cx.stroke();
+      }
+  };
+  roads(1.4, () => COLOURS.roadEdge, order.filter((r) => r.kind !== "lane" && r.surface === "road"));
+  roads(0.7, () => COLOURS.gravelEdge, order.filter((r) => r.surface === "gravel"));
+  cx.fillStyle = COLOURS.road;
+  for (const a of map.areas)
+    if (a.kind === "carpark") {
+      const [p, , q] = a.poly;
+      cx.fillRect(x(p.x), y(p.y), (q.x - p.x) * scale, (q.y - p.y) * scale);
     }
+  roads(0, (r) => (r.surface === "gravel" ? COLOURS.gravel : COLOURS.road), order);
 }
+
+const weight = (r: Road) => (r.kind === "alpha" ? 3 : r.kind === "lane" ? 0 : r.surface === "gravel" ? 1 : 2);
 
 const cache = new WeakMap<GameMap, HTMLCanvasElement>();
 

@@ -24,7 +24,7 @@ export interface Car {
   boostLocked: boolean; // ran dry while boost was held: let go of boost to use it again
 }
 
-export type Surface = "road" | "grass" | "ocean";
+export type Surface = "road" | "gravel" | "grass" | "ocean";
 
 export interface Vec {
   x: number;
@@ -37,7 +37,7 @@ export type Shape =
   | { kind: "box"; x: number; y: number; w: number; h: number }
   | { kind: "capsule"; x1: number; y1: number; x2: number; y2: number; r: number };
 
-export type ObjectKind = "building" | "tree" | "barrier" | "fence" | "cone" | "bush";
+export type ObjectKind = "building" | "tree" | "barrier" | "fence" | "cone" | "bush" | "island" | "sign" | "chevron" | "light";
 
 export interface Bounds {
   x0: number;
@@ -54,26 +54,54 @@ export interface MapObject {
   shape: Shape;
   bounds: Bounds;
   variant: number; // picks colours and sizes when drawn
+  onRoad?: boolean; // put on a road on purpose (roadworks)
+  facing?: number; // radians: the way traffic is going when it meets this sign or light
+  lines?: SignLine[]; // what a direction sign says
+  group?: 0 | 1; // which of a crossroads' two sets of lights this is
 }
 
-export type RoadKind = "alpha" | "city" | "country";
+/** One line of a sign: an arrow (radians, as on the map) and some words. */
+export interface SignLine {
+  arrow: number | null;
+  text: string;
+}
+
+/** "slip" and "layby" are short extras beside another road; "lane" is an alley or a way in. */
+export type RoadKind = "alpha" | "city" | "country" | "lane" | "slip" | "layby" | "roundabout";
+
+/** A point on the middle of a road, and how far the edge is from it there. */
+export interface RoadPoint extends Vec {
+  half: number;
+}
 
 export interface Road {
-  id: number;
+  id: number; // index into map.roads
   name: string;
   kind: RoadKind;
-  halfWidth: number; // metres from the middle to the edge
-  points: Vec[]; // the middle of the road, close together
+  surface: "road" | "gravel";
+  oneWay: boolean; // traffic goes the way the points go
+  runway: boolean;
+  points: RoadPoint[]; // the width changes evenly from each point to the next
 }
 
-/** A short straight piece of a road, for finding the roads in an area. */
+/** A straight piece of a road. Its width goes evenly from h1 to h2, and its ends are round. */
 export interface RoadSegment {
   x1: number;
   y1: number;
   x2: number;
   y2: number;
-  halfWidth: number;
+  h1: number; // metres from the middle to the edge at the start
+  h2: number; // and at the end
+  surface: "road" | "gravel";
   road: number; // index into map.roads
+  piece: number; // which piece of that road: from points[piece] to the next one
+}
+
+/** A patch of ground that is not a road: a car park (tarmac) or a planted strip (only a picture). */
+export interface Area {
+  kind: "carpark" | "garden";
+  name: string;
+  poly: Vec[];
 }
 
 export type Region = "city" | "countryside" | "desert" | "snow";
@@ -89,6 +117,7 @@ export interface GameMap {
   segmentsIn(x0: number, y0: number, x1: number, y1: number): RoadSegment[];
   readonly objects: readonly MapObject[];
   readonly roads: readonly Road[];
+  readonly areas: readonly Area[];
   /** The shoreline, going round the island. */
   readonly coast: readonly Vec[];
   /** The middle of Alpha Road going round once (the first point is not repeated). */

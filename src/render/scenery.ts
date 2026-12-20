@@ -1,6 +1,7 @@
 // Buildings, trees, fences, cones, bushes and barriers. Only objects near the camera are
 // looked up and drawn. Everything is placed by world position, so nothing flashes.
 import { COLOURS } from "../data/tuning";
+import { drawFurniture } from "./furniture";
 import type { MapObject } from "../types";
 import type { View } from "./topdown";
 
@@ -76,6 +77,7 @@ export function drawScenery(v: View, layer: Layer) {
   line(barriers, 0, 0, 1.1, COLOURS.barrierCore);
   line(barriers, 0, 0, 0.5, COLOURS.barrierStripe);
   cx.lineCap = "butt";
+  drawFurniture(v, near);
 
   fill(COLOURS.bush, bushes, circle(0, 0, 1));
   fill(COLOURS.bushLight, bushes, circle(-0.2, -0.25, 0.6));

@@ -1,7 +1,7 @@
 // The simulation with no browser: controls go in, a world comes out.
 const assert = require("node:assert/strict");
 const { after, before, test } = require("node:test");
-const { loadSim, loadCamera, loadGround, loadRender, loadSkids, close } = require("./load.js");
+const { loadSim, loadCamera, loadGround, loadRender, loadSkids, loadMarkings, loadRoadDrawing, loadFurniture, close } = require("./load.js");
 
 let S;
 before(async () => (S = await loadSim()));
@@ -187,35 +187,43 @@ const segDist = (px, py, a, b) => {
   return Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy));
 };
 const segSegDist = (a, b, c, d) => {
-  // Segments that don't cross: the closest approach is at an end point.
+  const side = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
+  if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) return 0; // they cross
   return Math.min(segDist(a.x, a.y, c, d), segDist(b.x, b.y, c, d), segDist(c.x, c.y, a, b), segDist(d.x, d.y, a, b));
 };
-// Distance from a point to the middle of Alpha Road, found by brute force.
+// Distance from a point to the middle of Alpha Road, found by brute force from the map data.
 let alphaDense;
 function alphaDist(px, py) {
-  if (!alphaDense) {
-    const { halfWidth: a, halfHeight: b } = S.ALPHA_ROAD;
-    alphaDense = Array.from({ length: 6000 }, (_, i) => ({ x: a * Math.cos((i / 6000) * 2 * Math.PI), y: b * Math.sin((i / 6000) * 2 * Math.PI) }));
-  }
-  // Far away, a quick lower bound is plenty.
-  const { halfWidth: ha, halfHeight: hb } = S.ALPHA_ROAD;
-  const far = Math.abs(Math.hypot(px / ha, py / hb) - 1) * Math.min(ha, hb);
-  if (far > 100) return far;
+  alphaDense ??= Array.from({ length: 6000 }, (_, i) => S.alphaPoint((i / 6000) * 2 * Math.PI)).map(([x, y]) => ({ x, y }));
   let best = Infinity;
-  for (let i = 0; i < alphaDense.length; i++)
-    best = Math.min(best, segDist(px, py, alphaDense[i], alphaDense[(i + 1) % alphaDense.length]));
-  return best;
-}
-// How far a point is from the nearest road's edge (negative = on a road).
-function clearance(map, px, py) {
-  let best = alphaDist(px, py) - S.TUNING.roadHalfWidth;
-  for (const r of map.roads) {
-    if (r.kind === "alpha") continue;
-    for (let i = 0; i + 1 < r.points.length; i++)
-      best = Math.min(best, segDist(px, py, r.points[i], r.points[i + 1]) - r.halfWidth);
+  for (let i = 0; i < alphaDense.length; i++) {
+    const p = alphaDense[i];
+    if (Math.abs(p.x - px) > best + 5 || Math.abs(p.y - py) > best + 5) continue;
+    best = Math.min(best, segDist(px, py, p, alphaDense[(i + 1) % alphaDense.length]));
   }
   return best;
 }
+// How far a point is from the edge of a road piece whose width changes evenly along it.
+const pastPiece = (px, py, a, b) => {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy)) - (a.half + (b.half - a.half) * t);
+};
+const inBox = (x, y, [p, , q], grow = 0) => x > p.x - grow && x < q.x + grow && y > p.y - grow && y < q.y + grow;
+// How far a point is from the nearest road's edge (negative = on a road or car park).
+function clearance(map, px, py) {
+  let best = Infinity;
+  for (const r of map.roads)
+    for (let i = 0; i + 1 < r.points.length; i++) {
+      const a = r.points[i], b = r.points[i + 1];
+      const far = Math.max(Math.min(a.x, b.x) - px, px - Math.max(a.x, b.x), Math.min(a.y, b.y) - py, py - Math.max(a.y, b.y));
+      if (far - Math.max(a.half, b.half) > best) continue;
+      best = Math.min(best, pastPiece(px, py, a, b));
+    }
+  for (const a of map.areas) if (a.kind === "carpark" && inBox(px, py, a.poly)) best = Math.min(best, -0.01);
+  return best;
+}
+const widest = (r) => Math.max(...r.points.map((p) => p.half));
 // Points all over an object, so a road crossing it anywhere is noticed.
 function samples(shape) {
   const out = [];
@@ -250,7 +258,7 @@ test("no scenery sits on a road", () => {
   const map = S.createMap();
   let checked = 0;
   for (const o of map.objects) {
-    if (o.kind === "barrier") continue; // the barrier is part of Alpha Road
+    if (o.kind === "barrier" || o.kind === "island" || o.onRoad) continue; // part of the road, tested below
     for (const p of samples(o.shape)) {
       const room = clearance(map, p.x, p.y) - p.r;
       assert.ok(room > 0, `${o.kind} #${o.id} is on a road (${room.toFixed(2)} m) near ${p.x.toFixed(0)}, ${p.y.toFixed(0)}`);
@@ -267,7 +275,7 @@ test("every road connects to Alpha Road", () => {
   const touches = (r, s) => {
     for (let i = 0; i + 1 < r.points.length; i++)
       for (let j = 0; j + 1 < s.points.length; j++)
-        if (segSegDist(r.points[i], r.points[i + 1], s.points[j], s.points[j + 1]) <= r.halfWidth + s.halfWidth) return true;
+        if (segSegDist(r.points[i], r.points[i + 1], s.points[j], s.points[j + 1]) <= Math.min(r.points[i].half, r.points[i + 1].half) + Math.min(s.points[j].half, s.points[j + 1].half)) return true;
     return false;
   };
   const alpha = roads.findIndex((r) => r.kind === "alpha");
@@ -283,7 +291,7 @@ test("every road connects to Alpha Road", () => {
 test("about six junctions lead off Alpha Road", () => {
   const map = S.createMap();
   const alpha = map.roads.find((r) => r.kind === "alpha");
-  const leads = map.roads.filter((r) => r.kind !== "alpha" && r.points.some((p) => alphaDist(p.x, p.y) < S.TUNING.roadHalfWidth + r.halfWidth));
+  const leads = map.roads.filter((r) => r.kind === "country" && r.points.some((p) => alphaDist(p.x, p.y) < 16 + p.half));
   assert.ok(alpha);
   assert.ok(leads.length >= 5 && leads.length <= 8, "junctions: " + leads.length);
 });
@@ -304,10 +312,7 @@ test("ocean surrounds the island, and Alpha Road and all scenery are on land", (
     assert.equal(map.surfaceAt(x, y), "ocean");
   for (let i = 0; i < 400; i++) {
     const t = (i / 400) * 2 * Math.PI;
-    for (const off of [-14, 0, 14]) {
-      const k = 1 + off / Math.hypot(S.ALPHA_ROAD.halfWidth * Math.cos(t), S.ALPHA_ROAD.halfHeight * Math.sin(t));
-      assert.notEqual(map.surfaceAt(S.ALPHA_ROAD.halfWidth * Math.cos(t) * k, S.ALPHA_ROAD.halfHeight * Math.sin(t) * k), "ocean");
-    }
+    for (const off of [-26, 0, 26]) assert.notEqual(map.surfaceAt(...S.alphaInward(t, off)), "ocean");
   }
   for (const o of map.objects) assert.notEqual(map.surfaceAt(o.shape.x ?? o.shape.x1, o.shape.y ?? o.shape.y1), "ocean");
 });
@@ -322,8 +327,8 @@ test("two corners are reserved for desert and snow, and drive like grass", () =>
   for (const name of ["snow", "desert"]) {
     const r = S.REGIONS.find((r) => r.name === name);
     for (let x = r.x0; x < r.x1; x += 40)
-      for (let y = r.y0; y < r.y1; y += 40) if (map.regionAt(x, y) === name) assert.ok(["grass", "road", "ocean"].includes(map.surfaceAt(x, y)));
-    assert.equal(map.objects.filter((o) => o.kind !== "barrier" && map.regionAt((o.bounds.x0 + o.bounds.x1) / 2, (o.bounds.y0 + o.bounds.y1) / 2) === name).length, 0, name + " should be empty for now");
+      for (let y = r.y0; y < r.y1; y += 40) if (map.regionAt(x, y) === name) assert.ok(["grass", "gravel", "road", "ocean"].includes(map.surfaceAt(x, y)));
+    assert.equal(map.objects.filter((o) => !["barrier", "sign", "chevron"].includes(o.kind) && map.regionAt((o.bounds.x0 + o.bounds.x1) / 2, (o.bounds.y0 + o.bounds.y1) / 2) === name).length, 0, name + " should be empty for now");
   }
 });
 
@@ -342,7 +347,7 @@ test("a small area holds only the objects that are in it", () => {
 test("solid and small objects are told apart, and shapes can be queried by area", () => {
   const map = S.createMap();
   for (const o of map.objects) {
-    const solid = o.kind === "building" || o.kind === "tree";
+    const solid = ["building", "tree", "island"].includes(o.kind);
     assert.equal(o.solid, solid, o.kind);
     assert.ok(["circle", "box", "capsule"].includes(o.shape.kind));
   }
@@ -355,11 +360,10 @@ test("Alpha Road has a central barrier with gaps at junctions and U-turns", () =
   const barrier = map.objects.filter((o) => o.kind === "barrier");
   assert.ok(barrier.length > 200);
   // Walk the centre line: the barrier is there most of the way, but not all of it.
-  const { halfWidth: a, halfHeight: b } = S.ALPHA_ROAD;
   let gaps = 0, was = true;
   for (let i = 0; i < 4000; i++) {
     const t = (i / 4000) * 2 * Math.PI;
-    const x = a * Math.cos(t), y = b * Math.sin(t);
+    const [x, y] = S.alphaPoint(t);
     const hit = map.objectsIn(x - 1, y - 1, x + 1, y + 1).some((o) => o.kind === "barrier");
     if (was && !hit) gaps++;
     was = hit;
@@ -367,26 +371,29 @@ test("Alpha Road has a central barrier with gaps at junctions and U-turns", () =
   assert.ok(gaps >= 8, "gaps: " + gaps);
 });
 
-test("Alpha Road's curves can be taken flat-out", () => {
-  const w = S.createWorld();
-  const car = w.cars[0];
-  Object.assign(car, S.alphaStart(0, 2));
-  const line = S.alphaRoad().centreLine;
-  const dir = -1; // it sets off against the way the angle counts up
-  let off = 0, steps = 0;
-  const lapSeconds = S.alphaRoadLength() / S.TUNING.topSpeed;
-  // Follow the road like a driver: aim at a point on the lane a little way ahead.
-  for (let time = 0; time < lapSeconds * 1.05; time += 1 / 60, steps++) {
-    const target = S.alphaLanePoint(car.x, car.y, dir * 40, -7.5);
-    let want = Math.atan2(target.y - car.y, target.x - car.x) - car.heading;
-    want = Math.atan2(Math.sin(want), Math.cos(want));
-    S.advance(w, [{ ...S.noControls(), throttle: 1, steer: Math.max(-1, Math.min(1, want * 4)) }], 1 / 60);
-    off = Math.max(off, alphaDist(car.x, car.y));
-    if (steps % 60 === 0) assert.equal(w.map.surfaceAt(car.x, car.y), "road", `left the road at ${time.toFixed(0)} s`);
+test("Alpha Road can be lapped flat-out, both ways round", () => {
+  for (const [dir, offset] of [[-1, -8.4], [1, 8.4]]) { // the middle lane on each side
+    const w = S.createWorld();
+    const car = w.cars[0];
+    const start = S.alphaStart(0, 2);
+    const other = S.alphaLanePoint(start.x, start.y, 0, offset);
+    Object.assign(car, dir < 0 ? start : { ...other, heading: start.heading + Math.PI });
+    let off = 0, steps = 0;
+    const lapSeconds = S.alphaRoadLength() / S.TUNING.topSpeed;
+    // Follow the road like a driver: aim at a point on the lane a little way ahead.
+    for (let time = 0; time < lapSeconds * 1.05; time += 1 / 60, steps++) {
+      const target = S.alphaLanePoint(car.x, car.y, dir * 40, offset);
+      let want = Math.atan2(target.y - car.y, target.x - car.x) - car.heading;
+      want = Math.atan2(Math.sin(want), Math.cos(want));
+      S.advance(w, [{ ...S.noControls(), throttle: 1, steer: Math.max(-1, Math.min(1, want * 4)) }], 1 / 60);
+      if (steps % 60 === 0) {
+        off = Math.max(off, Math.abs(alphaDist(car.x, car.y) - 8.4));
+        assert.equal(w.map.surfaceAt(car.x, car.y), "road", `left the road at ${time.toFixed(0)} s`);
+      }
+    }
+    assert.ok(speedOf(car) > S.TUNING.topSpeed * 0.95, "slowed to " + speedOf(car));
+    assert.ok(off < S.LANES.width / 2, "left its lane by " + off);
   }
-  assert.ok(speedOf(car) > S.TUNING.topSpeed * 0.95, "slowed to " + speedOf(car));
-  assert.ok(off < S.TUNING.roadHalfWidth, "drifted " + off);
-  assert.ok(line.length > 100);
 });
 
 test("the car starts on a city street, in the left lane, with clear road ahead", () => {
@@ -403,6 +410,242 @@ test("the car starts on a city street, in the left lane, with clear road ahead",
     return d;
   };
   assert.ok(edge(-1) > 1.5 && edge(-1) < edge(1), `left ${edge(-1)}, right ${edge(1)}`);
+});
+
+// ---- Varied roads: widths, roundabouts, gravel, street furniture ----
+
+const named = (name, kind) => S.createMap().roads.filter((r) => r.name === name && (!kind || r.kind === kind));
+
+test("road widths change gradually, with no steps", () => {
+  let changing = 0;
+  for (const r of S.createMap().roads)
+    for (let i = 0; i + 1 < r.points.length; i++) {
+      const a = r.points[i], b = r.points[i + 1];
+      const d = Math.hypot(b.x - a.x, b.y - a.y);
+      if (Math.abs(b.half - a.half) < 1e-9) continue;
+      changing++;
+      assert.ok(Math.abs(b.half - a.half) / d < 0.3, `${r.name} changes width by ${b.half - a.half} in ${d} m`);
+    }
+  assert.ok(changing > 100);
+});
+
+test("Alpha Road opens from three lanes each way to five on two stretches, and is back to three at every junction", () => {
+  const n = 2000;
+  const lanes = Array.from({ length: n }, (_, i) => S.alphaFrame(...S.alphaPoint((i / n) * 2 * Math.PI)).lanes);
+  const starts = lanes.filter((l, i) => l > 4.9 && lanes[(i + n - 1) % n] <= 4.9).length;
+  assert.equal(starts, 2);
+  assert.ok(Math.max(...lanes) <= 5.01 && Math.min(...lanes) >= 2.99);
+  for (const [name, t] of Object.entries(S.JUNCTIONS)) assert.ok(Math.abs(S.alphaFrame(...S.alphaPoint(t)).lanes - 3) < 0.01, name);
+  // The fifth lane is a real one: you can drive in it.
+  const t = (S.WIDE_STRETCHES[0].from + S.WIDE_STRETCHES[0].to) / 2;
+  const lane5 = S.alphaStart(t, 5);
+  assert.equal(S.alphaLane(lane5.x, lane5.y).lane, 5);
+  assert.equal(S.createMap().surfaceAt(lane5.x, lane5.y), "road");
+});
+
+test("one-lane roads have passing places, and a country road pinches down to one lane", () => {
+  for (const name of ["Hill Track", "Orchard Road"]) {
+    const [r] = named(name, "country");
+    const halves = r.points.map((p) => p.half);
+    assert.ok(Math.min(...halves) < 3.2, name + " should be one lane");
+    let places = 0;
+    halves.forEach((h, i) => { if (h > 5 && !(halves[i - 1] > 5)) places++; });
+    assert.ok(places >= 3, `${name} has ${places} passing places`);
+  }
+  const pinch = named("Southwest Road")[0].points.map((p) => p.half);
+  assert.ok(Math.min(...pinch) < 3.2 && pinch[0] > 6 && pinch.at(-1) > 6);
+});
+
+test("solid roundabouts have a ring of road round a middle that bounces the car; the mini one can be driven over", () => {
+  const map = S.createMap();
+  for (const r of S.ROUNDABOUTS) {
+    for (let a = 0; a < 6.28; a += 0.1) assert.equal(map.surfaceAt(r.x + Math.cos(a) * r.r * 0.98, r.y + Math.sin(a) * r.r * 0.98), "road", r.name);
+    const middle = map.objectsIn(r.x - 1, r.y - 1, r.x + 1, r.y + 1).filter((o) => o.solid);
+    if (r.middle === "painted") {
+      assert.equal(middle.length, 0);
+      assert.equal(map.surfaceAt(r.x, r.y), "road");
+      continue;
+    }
+    assert.equal(middle.length, 1, r.name);
+    assert.equal(map.surfaceAt(r.x, r.y), "grass");
+    // No road runs under the middle, and nothing stands on the ring.
+    const { r: size } = middle[0].shape;
+    for (let a = 0; a < 6.28; a += 0.05) assert.notEqual(map.surfaceAt(r.x + Math.cos(a) * size, r.y + Math.sin(a) * size), "road", r.name + " middle is on the road");
+  }
+  assert.equal(S.ROUNDABOUTS.filter((r) => r.middle === "painted").length, 1);
+});
+
+test("gravel is between road and grass for speed, and slides further in a drift", () => {
+  const top = (surface) => { const w = flat(surface); drive(w, 15, { throttle: 1 }); return speedOf(w.cars[0]); };
+  const [road, gravel, grass] = ["road", "gravel", "grass"].map(top);
+  assert.ok(gravel < road * 0.95 && gravel > grass * 1.3, `${road} ${gravel} ${grass}`);
+  const after = (surface) => {
+    const w = flat(surface);
+    const car = w.cars[0];
+    car.vx = 40;
+    drive(w, 1, { throttle: 1, steer: 1, drift: true });
+    drive(w, 0.25, { throttle: 1 });
+    return Math.abs(-car.vx * Math.sin(car.heading) + car.vy * Math.cos(car.heading));
+  };
+  assert.ok(after("gravel") > after("road") * 1.2, `${after("gravel")} vs ${after("road")}`);
+  const [track] = named("Rally Track");
+  const p = track.points[Math.floor(track.points.length / 2)];
+  assert.equal(S.createMap().surfaceAt(p.x, p.y), "gravel");
+});
+
+test("the surface matches what is drawn, at tapers, roundabouts, slip roads, tracks and car parks", async () => {
+  const R = await loadRender();
+  const map = S.createMap();
+  const world = S.createWorld();
+  const mid = (r, f) => r.points[Math.floor((r.points.length - 1) * f)];
+  const spots = [
+    ...S.ROUNDABOUTS, ...S.WIDE_STRETCHES.flatMap((w) => [w.from, w.to].map((t) => S.alphaPoint(t + 0.06 * Math.sign(w.to + w.from - 2 * t))).map(([x, y]) => ({ x, y }))),
+    ...map.roads.filter((r) => ["slip", "layby"].includes(r.kind)).flatMap((r) => [mid(r, 0.1), mid(r, 0.5), mid(r, 0.9)]),
+    ...["Rally Track", "Serpent Pass", "Hill Track", "Orchard Road", "Southwest Road", "Quarry Lane", "Old Runway", "Comet Avenue", "Plum Close"].flatMap((n) => named(n).flatMap((r) => [mid(r, 0), mid(r, 0.3), mid(r, 0.55), mid(r, 1)])),
+    ...map.areas.filter((a) => a.kind === "carpark").map((a) => a.poly[0]),
+  ];
+  let checked = 0;
+  for (const spot of spots) {
+    // Every filled shape, in the order it is painted, as polygons and discs in the world.
+    const painted = [];
+    let path = [], now = null, style = "";
+    const view = { width: 400, height: 400 }, zoom = 5;
+    const wx = (x) => spot.x + (x - 200) / zoom, wy = (y) => spot.y + (y - 200) / zoom;
+    const cx = new Proxy({}, {
+      get: (_, name) => (...a) => {
+        if (name === "beginPath") path = [];
+        else if (name === "moveTo") path.push((now = { pts: [[wx(a[0]), wy(a[1])]] }));
+        else if (name === "lineTo") now.pts.push([wx(a[0]), wy(a[1])]);
+        else if (name === "arc") path.push({ c: [wx(a[0]), wy(a[1]), a[2] / zoom] });
+        else if (name === "fill") painted.push({ style, shapes: path });
+      },
+      set: (_, name, v) => (name === "fillStyle" && (style = v), true),
+    });
+    const { drawRoads } = await loadRoadDrawing();
+    drawRoads({ cx, world, camera: { car: 0, x: spot.x, y: spot.y, leadX: 0, leadY: 0, zoom }, ...view });
+    const covers = ({ shapes }, x, y) => shapes.some((s) => s.c ? Math.hypot(x - s.c[0], y - s.c[1]) <= s.c[2] : s.pts.length > 2 && S.insidePolygon(x, y, s.pts.map(([x, y]) => ({ x, y }))));
+    const layers = (colour) => painted.filter((p) => p.style === colour);
+    for (let x = -38.7; x < 39; x += 2.9)
+      for (let y = -38.7; y < 39; y += 2.9) {
+        const X = spot.x + x, Y = spot.y + y;
+        if ([[0.06, 0], [-0.06, 0], [0, 0.06], [0, -0.06]].some(([a, b]) => map.surfaceAt(X + a, Y + b) !== map.surfaceAt(X, Y))) continue; // right on an edge
+        const drawn = layers(S.COLOURS.road).some((p) => covers(p, X, Y)) ? "road" : layers(S.COLOURS.gravel).some((p) => covers(p, X, Y)) ? "gravel" : "grass";
+        const is = map.surfaceAt(X, Y);
+        assert.equal(is === "ocean" ? "grass" : is, drawn, `at ${X.toFixed(1)}, ${Y.toFixed(1)}`);
+        checked++;
+      }
+  }
+  assert.ok(R && checked > 20000, "checked " + checked);
+});
+
+test("road paint is on the road", async () => {
+  const { paintMarkings } = await loadMarkings();
+  const map = S.createMap();
+  const marks = paintMarkings(map);
+  assert.ok(marks.length > 3000, "marks " + marks.length);
+  for (const m of marks)
+    for (let i = 0; i < m.pts.length; i += 2)
+      assert.ok(["road", "gravel"].includes(map.surfaceAt(m.pts[i], m.pts[i + 1])), `${m.colour} paint off the road at ${m.pts[i].toFixed(1)}, ${m.pts[i + 1].toFixed(1)}`);
+});
+
+test("city streets have centre lines, and they stop at crossroads", async () => {
+  const { paintMarkings } = await loadMarkings();
+  const yellow = paintMarkings(S.createMap()).filter((m) => m.colour === S.COLOURS.laneLine);
+  const x = S.CITY.x0, y = (r) => S.CITY.y0 + S.CITY.blockH * r; // First Street
+  const on = yellow.filter((m) => Math.abs(m.pts[0] - x) < 0.1 && m.pts[1] > y(0) && m.pts[1] < y(6));
+  assert.ok(on.length > 40, "First Street has " + on.length);
+  for (const m of on) for (let r = 0; r <= 6; r++) if (r !== 3) assert.ok(Math.abs(m.pts[1] - y(r)) > 7 && Math.abs(m.pts[3] - y(r)) > 7, "line through a crossroads");
+});
+
+test("the roadworks close one lane with cones and leave the other clear", () => {
+  const map = S.createMap();
+  const cones = map.objects.filter((o) => o.onRoad && map.regionAt(o.shape.x, o.shape.y) === "countryside");
+  assert.ok(cones.length > 15);
+  assert.ok(cones.every((o) => o.kind === "cone" && !o.solid));
+  const [road] = named("East Road");
+  for (const c of cones) {
+    let best = { d: Infinity };
+    for (let i = 0; i + 1 < road.points.length; i++) {
+      const a = road.points[i], b = road.points[i + 1], d = segDist(c.shape.x, c.shape.y, a, b);
+      if (d < best.d) best = { d, side: Math.sign((b.x - a.x) * (c.shape.y - a.y) - (b.y - a.y) * (c.shape.x - a.x)) };
+    }
+    assert.ok(best.side === S.ROADWORKS[0].side, "a cone is in the open lane");
+  }
+});
+
+test("signs, bend warnings and traffic lights are there, smash, and the lights take turns", async () => {
+  const map = S.createMap();
+  const count = (k) => map.objects.filter((o) => o.kind === k).length;
+  assert.equal(map.objects.filter((o) => o.kind === "sign" && o.lines.length === 1 && Object.values(S.JUNCTION_SIGNS).includes(o.lines[0].text)).length, 14, "two before each Alpha Road junction");
+  assert.ok(count("sign") >= 14 + S.DIRECTION_SIGNS.length + 4, "signs " + count("sign"));
+  assert.ok(count("chevron") > 40, "chevrons " + count("chevron"));
+  assert.equal(count("light"), S.LIGHTS.length * 4);
+  const { lightColour } = await loadFurniture();
+  const seen = [new Set(), new Set()];
+  for (let t = 0; t < 60; t += 0.1) {
+    const [a, b] = [lightColour(t, 0), lightColour(t, 1)];
+    seen[0].add(a), seen[1].add(b);
+    assert.ok(a === "red" || b === "red", `both ways can go at ${t}`);
+  }
+  assert.equal(seen[0].size + seen[1].size, 6);
+});
+
+// A driver who looks a little way ahead, slows for bends, and keeps to the road.
+function follow(w, points, { seconds, cruise = 55, loop = false, side = 0 }) {
+  const car = w.cars[0];
+  let i = 0, off = 0, steps = 0, time = 0;
+  const n = points.length;
+  const at = (k) => points[loop ? k % n : Math.min(k, n - 1)];
+  for (; time < seconds && (loop ? i < n * 2 : i < n - 1); time += 1 / 60, steps++) {
+    while ((loop ? i < n * 2 : i < n - 1) && Math.hypot(at(i).x - car.x, at(i).y - car.y) > Math.hypot(at(i + 1).x - car.x, at(i + 1).y - car.y)) i++;
+    const speed = speedOf(car);
+    // Look further ahead the faster it goes, and slow down for how sharply the road bends there.
+    const reach = (from, d) => { let k = from; for (let sum = 0; sum < d && (loop || k < n - 1); k++) sum += Math.hypot(at(k + 1).x - at(k).x, at(k + 1).y - at(k).y); return k; };
+    const a = reach(i, 5 + speed * 0.22), p = at(a), q = at(a + 1), o = at(Math.max(0, a - 1));
+    const len = Math.hypot(q.x - o.x, q.y - o.y) || 1;
+    const target = { x: p.x + ((q.y - o.y) / len) * side, y: p.y - ((q.x - o.x) / len) * side };
+    let want = Math.atan2(target.y - car.y, target.x - car.x) - car.heading;
+    want = Math.atan2(Math.sin(want), Math.cos(want));
+    let bend = 0;
+    const far = reach(i, 8 + speed * 0.9);
+    for (let k = i + 1; k < far; k++) {
+      const d1 = Math.atan2(at(k).y - at(k - 1).y, at(k).x - at(k - 1).x), d2 = Math.atan2(at(k + 1).y - at(k).y, at(k + 1).x - at(k).x);
+      bend += Math.abs(Math.atan2(Math.sin(d2 - d1), Math.cos(d2 - d1)));
+    }
+    const pace = Math.max(13, cruise * Math.max(0, 1 - bend * 0.32));
+    S.advance(w, [{ ...S.noControls(), throttle: speed < pace ? 1 : 0, brake: speed > pace + 3 ? 1 : 0, steer: Math.max(-1, Math.min(1, want * 3)) }], 1 / 60);
+    if (!["road", "gravel"].includes(w.map.surfaceAt(car.x, car.y))) off++;
+  }
+  return { time, off: off / steps, done: loop ? i >= n * 2 : i >= n - 1 };
+}
+
+test("every country road can be driven end to end, both ways, at a good speed", () => {
+  for (const r of S.createMap().roads.filter((r) => r.kind === "country"))
+    for (const line of [r.points, [...r.points].reverse()]) {
+      // Long straights have few points, so put one every 5 m or so for the driver to look at.
+      const points = line.flatMap((a, i) => {
+        const b = line[i + 1] ?? a, n = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 5));
+        return Array.from({ length: i + 1 < line.length ? n : 1 }, (_, k) => ({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n }));
+      });
+      const w = S.createWorld();
+      let length = 0;
+      points.forEach((p, i) => i && (length += Math.hypot(p.x - points[i - 1].x, p.y - points[i - 1].y)));
+      Object.assign(w.cars[0], { x: points[0].x, y: points[0].y, heading: Math.atan2(points[1].y - points[0].y, points[1].x - points[0].x) });
+      const got = follow(w, points, { seconds: length / 12 + 10 });
+      assert.ok(got.done, `${r.name}: did not get to the end`);
+      assert.ok(length / got.time > 16, `${r.name}: only ${(length / got.time).toFixed(0)} m/s`);
+      assert.ok(got.off < 0.03, `${r.name}: off the road ${(got.off * 100).toFixed(0)}% of the way`);
+    }
+});
+
+test("roundabouts can be driven round, clockwise, without leaving the ring", () => {
+  for (const r of S.ROUNDABOUTS.filter((r) => r.middle !== "painted")) {
+    const ring = Array.from({ length: 60 }, (_, i) => ({ x: r.x + Math.cos((i / 60) * 2 * Math.PI) * r.r, y: r.y + Math.sin((i / 60) * 2 * Math.PI) * r.r }));
+    const w = S.createWorld();
+    Object.assign(w.cars[0], { x: ring[0].x, y: ring[0].y, heading: Math.PI / 2 });
+    const got = follow(w, ring, { seconds: 60, loop: true, cruise: 24 });
+    assert.ok(got.done && got.off === 0, `${r.name}: ${JSON.stringify(got)}`);
+  }
 });
 
 // ---- Drift and boost ----
@@ -683,6 +926,12 @@ test("everything drawn is fixed to the world, so nothing flashes as the camera m
     { name: "the city", at: [-300, 45] },
     { name: "a city street", at: [-300, 3] },
     { name: "the countryside", at: [-400, -700] },
+    { name: "the hairpins", at: [S.ALPHA_ROAD.halfWidth * -0.64, S.ALPHA_ROAD.halfHeight * -0.5] },
+    { name: "a wide stretch opening", at: alphaPoint(S.WIDE_STRETCHES[1].from + 0.08) },
+    { name: "a roundabout", at: [S.ROUNDABOUTS[1].x + 20, S.ROUNDABOUTS[1].y] },
+    { name: "the mini roundabout", at: [S.ROUNDABOUTS[2].x + 5, S.ROUNDABOUTS[2].y] },
+    { name: "traffic lights", at: [S.LIGHTS[1][0], S.LIGHTS[1][1]] },
+    { name: "the roadworks", at: S.ROADWORKS[0].near },
     { name: "the coast", at: [alphaPoint(0.6)[0] * 1.07, alphaPoint(0.6)[1] * 1.07] },
   ];
   for (const spot of spots)
@@ -701,7 +950,7 @@ test("everything drawn is fixed to the world, so nothing flashes as the camera m
       // (The sea and pavement are cut to the screen's edge, so only look at pieces that aren't.)
       const inside = (m) => (m.name !== "fillRect" || m.pts[1][0] - m.pts[0][0] < 900 / 7) &&
         m.pts.some(([px, py]) => px > lo[0] && px < hi[0] && py > lo[1] && py < hi[1]);
-      const key = (m) => m.name + "|" + m.style + "|" + m.pts.map((p) => (Math.round(p[0] * 1000) / 1000 + 0) + "," + (Math.round(p[1] * 1000) / 1000 + 0)).join(";");
+      const key = (m) => m.name + "|" + m.style + "|" + m.pts.map((p) => Math.round(p[0] * 1000 + 0.013) + "," + Math.round(p[1] * 1000 + 0.013)).join(";"); // the nudge avoids rounding ties
       const ka = a.filter(inside).map(key).sort(), kb = b.filter(inside).map(key).sort();
       if (process.env.DIFF) console.log(spot.name, ka.length, a.length, lo, hi);
       assert.ok(ka.length > 2, `${spot.name}: nothing drawn`);
