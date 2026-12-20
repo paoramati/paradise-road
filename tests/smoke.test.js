@@ -336,6 +336,8 @@ async function openTouch(t, size) {
 async function fingers(page, context, points) {
   const cdp = await context.newCDPSession(page);
   const centre = async (sel) => {
+    // The buttons appear on the first frame after a touch, so wait for them.
+    await page.locator(sel).waitFor({ state: "visible" });
     const b = await page.locator(sel).boundingBox();
     return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   };
