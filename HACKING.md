@@ -18,7 +18,7 @@ Search `src/` for `TWEAK ME` (they are in `src/data/tuning.ts`). Change one numb
 | Folder           | What is in it                                                        |
 | ---------------- | -------------------------------------------------------------------- |
 | `src/data/`      | numbers, colours and the map (`tuning.ts`, `map.ts`)                 |
-| `src/sim/`       | how the game plays: cars, map, the world. Runs with no browser       |
+| `src/sim/`       | how the game plays. Runs with no browser. `world.ts` moves everything on; `car.ts` is the handling; `map.ts` builds the island with `roads.ts`, `scenery.ts`, `rng.ts` (the fixed seed), `grid.ts` (what is near here) and `geometry.ts` |
 | `src/camera/`    | a camera follows one car and only reads the world                    |
 | `src/input/`     | keyboard (and later other devices), all making the same controls     |
 | `src/render/`    | drawing. `topdown.ts` draws the world; `ground.ts`, `roads.ts`, `scenery.ts`, `car.ts` and `minimap.ts` help |
