@@ -1,12 +1,14 @@
 import "./styles.css";
 import { updateCamera } from "./camera/camera";
-import { cv, cx, H, W } from "./core/canvas";
+import { $, cv, cx, H, W } from "./core/canvas";
 import { game } from "./game";
 import { listenForInput, readControls } from "./input";
+import { drawMinimap } from "./render/minimap";
 import { renderTopDown } from "./render/topdown";
 import { advance } from "./sim/world";
 import { listenForMenu, ui } from "./ui/hud";
 
+const mini = $<HTMLCanvasElement>("minimap").getContext("2d")!;
 listenForInput();
 listenForMenu();
 cv.width = W;
@@ -28,6 +30,7 @@ function loop(now: number) {
     width: W,
     height: H,
   });
+  drawMinimap(mini, game.world, 0);
   ui();
   requestAnimationFrame(loop);
 }

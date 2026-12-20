@@ -1,5 +1,6 @@
-// The ground seen from above: grass and Alpha Road.
-import { ALPHA_ROAD } from "../data/map";
+// The ground seen from above: ocean, beach and grass. Everything here is placed by its
+// position in the world, never by where it lands on the screen, or it would flash as the
+// camera moves.
 import { COLOURS, TUNING } from "../data/tuning";
 import type { View } from "./topdown";
 
@@ -8,9 +9,32 @@ export function drawGround(v: View) {
   const z = cam.zoom;
   const sx = (x: number) => (x - cam.x) * z + w / 2;
   const sy = (y: number) => (y - cam.y) * z + h / 2;
+  const coast = v.world.map.coast;
+  const shore = () => {
+    cx.beginPath();
+    coast.forEach((p, i) => (i ? cx.lineTo(sx(p.x), sy(p.y)) : cx.moveTo(sx(p.x), sy(p.y))));
+    cx.closePath();
+  };
 
-  cx.fillStyle = COLOURS.grass;
+  // Ocean, getting lighter towards the shore.
+  cx.fillStyle = COLOURS.ocean;
   cx.fillRect(0, 0, w, h);
+  cx.lineJoin = "round";
+  for (const [metres, colour] of [[160, COLOURS.shallow], [60, COLOURS.surf]] as const) {
+    shore();
+    cx.lineWidth = metres * 2 * z;
+    cx.strokeStyle = colour;
+    cx.stroke();
+  }
+
+  // Grass, then the beach along its edge.
+  shore();
+  cx.fillStyle = COLOURS.grass;
+  cx.fill();
+  cx.save();
+  shore();
+  cx.clip();
+
   // Darker squares so you can feel the speed on open grass. Which squares are dark
   // depends on their place in the world, never on the screen, or they would flash.
   const tile = 30;
@@ -21,28 +45,15 @@ export function drawGround(v: View) {
   const y1 = Math.floor((cam.y + h / 2 / z) / tile);
   for (let i = x0; i <= x1; i++)
     for (let j = y0; j <= y1; j++)
-      if ((i + j) % 2 === 0)
-        cx.fillRect(sx(i * tile), sy(j * tile), tile * z, tile * z);
+      if ((i + j) % 2 === 0) cx.fillRect(sx(i * tile), sy(j * tile), tile * z, tile * z);
 
-  const ring = (width: number, colour: string, dash: number[] = []) => {
-    cx.beginPath();
-    cx.ellipse(
-      sx(0),
-      sy(0),
-      ALPHA_ROAD.halfWidth * z,
-      ALPHA_ROAD.halfHeight * z,
-      0,
-      0,
-      Math.PI * 2,
-    );
-    cx.lineWidth = width * z;
-    cx.strokeStyle = colour;
-    cx.setLineDash(dash.map((d) => d * z));
-    cx.stroke();
-    cx.setLineDash([]);
-  };
-  const half = TUNING.roadHalfWidth;
-  ring(half * 2 + 1.6, COLOURS.roadEdge);
-  ring(half * 2, COLOURS.road);
-  ring(0.5, COLOURS.laneLine, [6, 6]);
+  shore();
+  cx.lineWidth = TUNING.beachWidth * 2 * z;
+  cx.strokeStyle = COLOURS.sand;
+  cx.stroke();
+  cx.restore();
+  shore();
+  cx.lineWidth = 1.2 * z;
+  cx.strokeStyle = COLOURS.foam;
+  cx.stroke();
 }

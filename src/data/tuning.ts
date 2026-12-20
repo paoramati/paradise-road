@@ -22,6 +22,7 @@ export const TUNING = {
   lookAhead: 0.5, // how far ahead the camera looks: 0 keeps the car in the middle, 1 puts it at the edge
   cameraSmooth: 3, // how quickly the camera swings round when you turn
   closeZoom: 7, // pixels per metre for the close view
+  beachWidth: 16, // metres of sand along the shore
 };
 
 // TWEAK ME: the colours.
@@ -31,6 +32,26 @@ export const COLOURS = {
   road: "#4a4f5c",
   roadEdge: "#f2f2f2",
   laneLine: "#ffd23f",
+  ocean: "#2a9fd8",
+  shallow: "#5fc7ec",
+  surf: "#bdeefa",
+  sand: "#f5dc9a",
+  foam: "#ffffffcc",
+  pavement: "#d5dae0",
+  barrier: "#e4e8ee",
+  barrierCore: "#9aa4b5",
+  barrierStripe: "#ff8a3d",
+  buildings: ["#ff8a65", "#ffd166", "#64b5f6", "#ba68c8", "#f06292", "#4db6ac", "#a1887f", "#fff176"],
+  buildingWall: "#0004",
+  buildingRoof: "#ffffff40",
+  treeDark: "#2a9d4b",
+  treeLight: "#55d46a",
+  bush: "#3dbd5a",
+  bushLight: "#7be58a",
+  fence: "#c58b4e",
+  fenceLight: "#e0aa6d",
+  cone: "#ff7a1a",
+  coneStripe: "#ffffff",
   car: "#e8433f",
   carWindow: "#bfe9ff",
   shadow: "#0003",

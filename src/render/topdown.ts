@@ -3,6 +3,8 @@
 import type { Camera, World } from "../types";
 import { drawCar } from "./car";
 import { drawGround } from "./ground";
+import { drawRoads } from "./roads";
+import { drawScenery } from "./scenery";
 
 export interface View {
   cx: CanvasRenderingContext2D;
@@ -15,5 +17,8 @@ export interface View {
 export function renderTopDown(v: View) {
   v.cx.clearRect(0, 0, v.width, v.height);
   drawGround(v);
+  drawRoads(v);
+  drawScenery(v, "ground");
   for (const car of v.world.cars) drawCar(v, car);
+  drawScenery(v, "canopy");
 }

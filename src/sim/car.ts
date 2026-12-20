@@ -7,7 +7,7 @@ export function createCar(x: number, y: number, heading: number): Car {
 }
 
 export function stepCar(car: Car, c: Controls, map: GameMap, dt: number) {
-  const onGrass = map.surfaceAt(car.x, car.y) === "grass";
+  const onGrass = map.surfaceAt(car.x, car.y) !== "road";
   const top = TUNING.topSpeed * (onGrass ? TUNING.grassSpeed : 1);
 
   // Speed forward (vf) and sideways (vl) in the car's own frame.
