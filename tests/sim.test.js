@@ -342,7 +342,7 @@ test("a small area holds only the objects that are in it", () => {
 test("solid and small objects are told apart, and shapes can be queried by area", () => {
   const map = S.createMap();
   for (const o of map.objects) {
-    const solid = o.kind === "building" || o.kind === "tree" || o.kind === "barrier";
+    const solid = o.kind === "building" || o.kind === "tree";
     assert.equal(o.solid, solid, o.kind);
     assert.ok(["circle", "box", "capsule"].includes(o.shape.kind));
   }

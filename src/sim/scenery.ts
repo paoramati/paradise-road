@@ -18,7 +18,7 @@ export interface Terrain {
   coastBounds: { x0: number; y0: number; x1: number; y1: number };
 }
 
-const SOLID: ObjectKind[] = ["building", "tree", "barrier"];
+const SOLID: ObjectKind[] = ["building", "tree"];
 
 export function generateScenery(t: Terrain): MapObject[] {
   const rng = seeded(SCENERY.seed);
