@@ -37,5 +37,7 @@ export interface Camera {
   car: number; // index into world.cars
   x: number; // where it is looking, in world units
   y: number;
+  leadX: number; // how far ahead of the car it is looking, in metres
+  leadY: number;
   zoom: number; // screen pixels per metre
 }

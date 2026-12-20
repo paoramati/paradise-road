@@ -19,8 +19,8 @@ export const TUNING = {
   grassSpeed: 0.45, // top speed on grass, compared with the road
   grassDrag: 9, // extra slowing down on grass
   roadHalfWidth: 14, // metres from the middle of Alpha Road to its edge
-  lookAhead: 1.2, // seconds ahead the camera looks
-  cameraSmooth: 5, // how quickly the camera catches up
+  lookAhead: 0.5, // how far ahead the camera looks: 0 keeps the car in the middle, 1 puts it at the edge
+  cameraSmooth: 3, // how quickly the camera swings round when you turn
   closeZoom: 7, // pixels per metre for the close view
 };
 

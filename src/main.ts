@@ -19,7 +19,7 @@ function loop(now: number) {
   if (game.playing) {
     // One set of controls per car. For now only car 0 has a driver.
     advance(game.world, [readControls()], dt);
-    game.cameras.forEach((cam) => updateCamera(cam, game.world, dt));
+    game.cameras.forEach((cam) => updateCamera(cam, game.world, dt, { width: W, height: H }));
   }
   renderTopDown({
     cx,

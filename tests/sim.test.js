@@ -125,7 +125,7 @@ test("the camera looks ahead of the car, reads the world, and keeps north up", a
   drive(w, 5, { throttle: 1 });
   const snapshot = JSON.stringify(w);
   const camera = cam.createCamera(w, 0);
-  for (let i = 0; i < 120; i++) cam.updateCamera(camera, w, 1 / 60);
+  for (let i = 0; i < 120; i++) cam.updateCamera(camera, w, 1 / 60, { width: 960, height: 600 });
   assert.equal(JSON.stringify(w), snapshot);
   const car = w.cars[0];
   const ahead =
@@ -133,4 +133,23 @@ test("the camera looks ahead of the car, reads the world, and keeps north up", a
     (camera.y - car.y) * Math.sin(car.heading);
   assert.ok(ahead > 5, "camera should be ahead of the car, was " + ahead);
   assert.equal(camera.rotation, undefined);
+});
+
+test("the car stays well inside the picture at top speed, whichever way it goes", async () => {
+  const cam = await loadCamera();
+  const view = { width: 960, height: 600 };
+  for (const heading of [0, 1, 2, 3, 4, 5].map((n) => (n * Math.PI) / 3 + Math.PI / 6)) {
+    const w = flat("road");
+    const car = w.cars[0];
+    car.heading = heading;
+    const camera = cam.createCamera(w, 0);
+    // Flat-out, then a hard turn, checking every frame.
+    for (let i = 0; i < 1200; i++) {
+      S.advance(w, [{ ...S.noControls(), throttle: 1, steer: i > 900 ? 1 : 0 }], 1 / 60);
+      cam.updateCamera(camera, w, 1 / 60, view);
+      const sx = Math.abs(car.x - camera.x) * camera.zoom;
+      const sy = Math.abs(car.y - camera.y) * camera.zoom;
+      assert.ok(sx < view.width * 0.4 && sy < view.height * 0.4, `car at ${sx}, ${sy} from the middle`);
+    }
+  }
 });

@@ -2,24 +2,35 @@
 import { TUNING } from "../data/tuning";
 import type { Camera, World } from "../types";
 
+/** The size of the picture this camera fills, in pixels. */
+export interface ViewSize {
+  width: number;
+  height: number;
+}
+
 export function createCamera(world: World, car: number): Camera {
   const c = world.cars[car];
-  return { car, x: c.x, y: c.y, zoom: TUNING.closeZoom };
+  return { car, x: c.x, y: c.y, leadX: 0, leadY: 0, zoom: TUNING.closeZoom };
 }
 
-/** Where the camera wants to look: a little way ahead of the car's travel. */
-export function lookTarget(world: World, camera: Camera) {
+/**
+ * Stay locked to the car and glide the view ahead of where it is going. The lead is
+ * a share of the picture, so the car stays in view at any speed or zoom. North stays up.
+ */
+export function updateCamera(
+  camera: Camera,
+  world: World,
+  dt: number,
+  view: ViewSize,
+) {
   const c = world.cars[camera.car];
-  return {
-    x: c.x + c.vx * TUNING.lookAhead,
-    y: c.y + c.vy * TUNING.lookAhead,
-  };
-}
-
-/** Glide the camera towards its target. North stays up. */
-export function updateCamera(camera: Camera, world: World, dt: number) {
-  const t = lookTarget(world, camera);
+  const speed = Math.hypot(c.vx, c.vy);
+  const perMetre = TUNING.lookAhead / Math.max(TUNING.topSpeed, speed);
+  const wantX = c.vx * perMetre * (view.width / 2 / camera.zoom);
+  const wantY = c.vy * perMetre * (view.height / 2 / camera.zoom);
   const k = 1 - Math.exp(-TUNING.cameraSmooth * dt);
-  camera.x += (t.x - camera.x) * k;
-  camera.y += (t.y - camera.y) * k;
+  camera.leadX += (wantX - camera.leadX) * k;
+  camera.leadY += (wantY - camera.leadY) * k;
+  camera.x = c.x + camera.leadX;
+  camera.y = c.y + camera.leadY;
 }
