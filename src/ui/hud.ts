@@ -1,6 +1,6 @@
 // The numbers over the game, and the title and pause screen.
 import { $ } from "../core/canvas";
-import { game } from "../game";
+import { currentView, game } from "../game";
 
 export function listenForMenu(onPlay: () => void) {
   $("play").addEventListener("click", () => {
@@ -21,6 +21,8 @@ export function ui() {
   boost.classList.toggle("low", !car.boosting && meter < 0.12);
   boost.classList.toggle("full", !car.boosting && meter >= 0.99);
   $("hud").dataset.viewPresses = String(game.viewPresses);
+  $("hud").dataset.view = currentView();
+  $("hud").dataset.zoom = game.cameras[0].zoom.toFixed(3);
   $("msg").hidden = game.playing;
   const paused = game.started && !game.playing;
   $("msg").classList.toggle("paused", paused);

@@ -306,18 +306,48 @@ test("pausing lets go of held keys", async (t) => {
   assert.ok(a < 30, "speed " + a);
 });
 
-test("the view button arrives from keyboard, controller and touch", async (t) => {
+test("the view button switches between close and far, with a smooth zoom, from keyboard, controller and touch", async (t) => {
   const { page } = await openPad(t);
   await page.locator("#play").click();
   const views = async () => Number(await page.locator("#hud").getAttribute("data-view-presses"));
+  const current = async () => page.locator("#hud").getAttribute("data-view");
+  const zoom = async () => Number(await page.locator("#hud").getAttribute("data-zoom"));
   assert.equal(await views(), 0);
+  assert.equal(await current(), "close");
   await page.keyboard.press("v");
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(32);
   assert.equal(await views(), 1);
+  assert.equal(await current(), "far");
+  const keyboardJustAfter = await zoom();
+  assert.notEqual(keyboardJustAfter, 7, "the keyboard view switch should already be gliding away from the close view's 7 px/m");
+  await page.waitForTimeout(800);
+  assert.ok(await zoom() < keyboardJustAfter, "the keyboard view switch should keep gliding towards the far view, not snap to it");
   await tap(page, Y);
   assert.equal(await views(), 2);
+  assert.equal(await current(), "close");
   await tap(page, Y);
   assert.equal(await views(), 3);
+  assert.equal(await current(), "far");
+  const padJustAfter = await zoom();
+  await page.waitForTimeout(800);
+  assert.ok(await zoom() < padJustAfter, "the controller view switch should also glide rather than snap");
+});
+
+test("the view button works from a touch device, and the zoom glides rather than snapping", async (t) => {
+  const { page } = await openTouch(t, SIZES["phone sideways"]);
+  await page.locator("#play").tap();
+  const current = async () => page.locator("#hud").getAttribute("data-view");
+  const zoom = async () => Number(await page.locator("#hud").getAttribute("data-zoom"));
+  assert.equal(await current(), "close");
+  await page.locator('[data-act="view"]').tap();
+  await page.waitForTimeout(32);
+  assert.equal(await current(), "far");
+  const justAfter = await zoom();
+  assert.notEqual(justAfter, 7, "the zoom should already be gliding away from the close view's 7 px/m");
+  await page.waitForTimeout(800);
+  const settled = await zoom();
+  assert.notEqual(justAfter, settled, "the zoom should glide rather than jump straight to the far view");
+  assert.ok(settled < justAfter, "the far view ends up more zoomed out than the close view");
 });
 
 // ---- Touch ----

@@ -48,11 +48,30 @@ export const TUNING = {
   lookAhead: 0.5, // how far ahead the camera looks: 0 keeps the car in the middle, 1 puts it at the edge
   cameraSmooth: 3, // how quickly the camera swings round when you turn
   closeZoom: 7, // pixels per metre for the close view
+  farZoom: 3.2, // pixels per metre for the far view
+  zoomSmooth: 2.5, // how quickly the view glides between close and far
   skidMarks: 1500, // the most skid marks kept on the ground (the oldest vanish first)
   burnMarks: 1500, // the most burn marks kept on the grass
   burnGlow: 2.5, // seconds a fresh burn keeps glowing and flaming
   burnFlame: 5.5, // how long the flames on a fresh burn are, in metres
   beachWidth: 16, // metres of sand along the shore
+  masterVolume: 0.5, // overall loudness of every sound (0 to 1)
+  engineIdlePitch: 55, // engine note at a standstill, in hertz
+  engineRevRange: 260, // how much higher the engine note gets at top speed, in hertz
+  engineVolume: 0.09, // how loud the engine note is
+  driftVolume: 0.06, // how loud the tyre slide is at a full-on drift
+  boostPitch: 140, // the boost note, in hertz
+  boostVolume: 0.07, // how loud the boost note is at full power
+  crashVolume: 0.4, // how loud the loudest crash is
+  smashVolume: 0.2, // how loud the loudest smash is
+  soundRamp: 0.05, // seconds a sound takes to glide to a new pitch or volume
+  boostRumbleGap: 0.15, // seconds between rumble pulses while boosting
+  crashRumbleWeak: 0.7, // the weak rumble motor's share of a crash's strength (0 to 1)
+  crashRumbleMs: 120, // the shortest a crash rumble lasts, in milliseconds
+  crashRumbleMsPerHit: 200, // extra milliseconds added for a full-strength hit
+  boostRumbleStrong: 0.15, // the strong rumble motor's power while boosting (0 to 1)
+  boostRumbleWeak: 0.3, // the weak rumble motor's power while boosting (0 to 1)
+  boostRumbleMs: 120, // how long each boost rumble pulse lasts, in milliseconds
 };
 
 // TWEAK ME: the controller. Sticks and triggers rest a little off zero, so tiny pushes are ignored.

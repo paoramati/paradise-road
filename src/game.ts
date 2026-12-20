@@ -33,3 +33,8 @@ export function pauseGame() {
 export function resumeGame() {
   if (game.started) game.playing = true;
 }
+
+/** Which camera view is wanted right now: the view button toggles between the two. */
+export function currentView(): "close" | "far" {
+  return game.viewPresses % 2 === 0 ? "close" : "far";
+}
