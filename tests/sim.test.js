@@ -120,7 +120,7 @@ test("the camera looks ahead of the car, reads the world, and keeps north up", a
   drive(w, 5, { throttle: 1 });
   const snapshot = JSON.stringify(w);
   const camera = cam.createCamera(w, 0);
-  for (let i = 0; i < 120; i++) cam.updateCamera(camera, w, 1 / 60, { width: 960, height: 600 });
+  for (let i = 0; i < 120; i++) cam.updateCamera(camera, w, 1 / 60, { width: 960, height: 600 }, S.TUNING.closeZoom);
   assert.equal(JSON.stringify(w), snapshot);
   const car = w.cars[0];
   const ahead =
@@ -141,7 +141,7 @@ test("the car stays well inside the picture at top speed, whichever way it goes"
     // Flat-out, then a hard turn, checking every frame.
     for (let i = 0; i < 1200; i++) {
       S.advance(w, [{ ...S.noControls(), throttle: 1, steer: i > 900 ? 1 : 0 }], 1 / 60);
-      cam.updateCamera(camera, w, 1 / 60, view);
+      cam.updateCamera(camera, w, 1 / 60, view, S.TUNING.closeZoom);
       const sx = Math.abs(car.x - camera.x) * camera.zoom;
       const sy = Math.abs(car.y - camera.y) * camera.zoom;
       assert.ok(sx < view.width * 0.4 && sy < view.height * 0.4, `car at ${sx}, ${sy} from the middle`);
