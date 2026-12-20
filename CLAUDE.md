@@ -1,6 +1,6 @@
 # Speed Racer: instructions for Claude
 
-This is one of Zenon's games. Zenon is 11; his dad, Brandon, owns the repo. Assume Brandon is at the keyboard: he is a developer, so talk to him as one. When Zenon takes over, use the `zenon` skill (`/zenon`), which holds his way of working. If Brandon asks to set up a new game, follow `NEW-GAME.md`.
+This is one of Zenon's games. His dad, Brandon, owns the repo. Assume Brandon is at the keyboard: he is a developer, so talk to him as one. When Zenon takes over, use the `zenon` skill (`/zenon`), which holds his way of working. If Brandon asks to set up a new game, follow `NEW-GAME.md`.
 
 ## The project
 

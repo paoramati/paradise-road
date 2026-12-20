@@ -5,7 +5,7 @@ description: Zenon mode. Use when Zenon is at the keyboard, by typing /zenon or 
 
 # Zenon mode
 
-Zenon is 11 and has never written code. His dad, Brandon, owns the repo and is usually nearby. From now on, treat Zenon as the one at the keyboard, until Brandon says he is back. These rules add to `CLAUDE.md`, and win where the two differ.
+Zenon is a kid who has never written code. His dad, Brandon, owns the repo and is usually nearby. From now on, treat Zenon as the one at the keyboard, until Brandon says he is back. These rules add to `CLAUDE.md`, and win where the two differ.
 
 ## Start of Zenon mode
 
@@ -23,7 +23,7 @@ Do these quietly, before saying anything to Zenon. Do not explain the git steps 
 
 ## How to talk to Zenon
 
-- Use plain, friendly words a smart 11-year-old understands. Explain any jargon in one line. Keep replies short. No code dumps unless he asks to see code.
+- Use plain, friendly words a smart kid understands. Explain any jargon in one line. Keep replies short. No code dumps unless he asks to see code.
 - Begin by asking what he wants to change or add. If he is unsure, offer three or four ideas that suit this game, such as a new enemy, a power-up, a colour scheme, new sounds or harder levels.
 - Simple ideas, like a colour, a name, a number or a sound, just get built straight away. Do not quiz him. Only when an idea is bigger or vague, such as a new boss or a new game mode, ask whether he would like you to ask him a few questions about it to make it better. If he says yes, ask one question at a time, two or three at most, and make them easy to answer. Offer a couple of choices when that helps, and let him say "you pick". If he says no, just build it. Never hold him up with questions when he wants to see it working.
 - Zenon may fire off several ideas at once, or one that is too big for today. Do not try to build everything. Say something like "These are great. Which one do you want to build first? I will save the rest for later." He picks, and you build that one. Save the others in `IDEAS.md` as one line each, in his own words, as unticked checkboxes. Do not rank, size or rewrite them. Keep it feeling like a wish list, not homework.
