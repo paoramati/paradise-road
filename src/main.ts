@@ -51,7 +51,7 @@ function loop(now: number) {
   const input = pollInput();
   for (const action of input.actions) act(action, input.controls);
   if (game.playing) {
-    // One set of controls per car. For now only car 0 has a driver.
+    // Controls for the player cars only (just one for now). Cops drive themselves.
     advance(game.world, [input.controls], dt);
     recordSkids(game.skids, game.world);
     recordSmashes(game.smashes, game.world);
@@ -60,10 +60,10 @@ function loop(now: number) {
     game.cameras.forEach((cam) => updateCamera(cam, game.world, dt, { width: W, height: H }, zoomTarget));
 
     const car = game.world.cars[0];
-    sound.update(car);
-    sound.play(game.world.events);
+    sound.update(car, input.controls.throttle);
+    sound.play(game.world.events, { car: 0, x: car.x, y: car.y });
     for (const e of game.world.events) {
-      if (e.type === "crash")
+      if (e.type === "crash" && game.world.cars[e.car].role === "player") // nobody else's bumps
         rumble(
           e.strength,
           e.strength * TUNING.crashRumbleWeak,

@@ -102,7 +102,7 @@ export function drawMinimap(cx: CanvasRenderingContext2D, world: World, carIndex
   cx.lineWidth = 2.5;
   cx.strokeStyle = "#fff";
   cx.stroke();
-  cx.fillStyle = COLOURS.car;
+  cx.fillStyle = car.colour;
   cx.fill();
   cx.restore();
 }

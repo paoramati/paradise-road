@@ -76,8 +76,8 @@ export function recordSkids(s: Skids, world: World) {
     for (const side of [-1, 1]) {
       const slot = i * 2 + (side > 0 ? 1 : 0);
       const p = wheel(car, side);
-      leave(s.skid, slot, car.drifting, p, world.time);
-      leave(s.burn, slot, car.boosting && burnsAt(world, p.x, p.y), p, world.time);
+      leave(s.skid, slot, !car.away && car.drifting, p, world.time);
+      leave(s.burn, slot, !car.away && car.boosting && burnsAt(world, p.x, p.y), p, world.time);
     }
   });
 }

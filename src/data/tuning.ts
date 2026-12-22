@@ -62,24 +62,6 @@ export const TUNING = {
   burnFlame: 5.5, // how long the flames on a fresh burn are, in metres
   beachWidth: 16, // metres of sand along the shore
   noticeSeconds: 4, // how long a message like "New best lap!" stays up
-  masterVolume: 0.5, // overall loudness of every sound (0 to 1)
-  engineIdlePitch: 55, // engine note at a standstill, in hertz
-  engineRevRange: 260, // how much higher the engine note gets at top speed, in hertz
-  engineVolume: 0.09, // how loud the engine note is
-  engineDetune: 9, // cents apart the two engine oscillators are tuned, for a fuller growl
-  engineSubVolume: 0.8, // the low "grunt" oscillator's share of the engine volume (0 to 1, an octave down)
-  engineFilterBase: 350, // the engine's muffled low-rev tone, in hertz (the filter cutoff at a standstill)
-  engineFilterRange: 2400, // how much brighter the engine note gets at top speed, in hertz
-  engineGrowl: 6, // how much the engine note is distorted, for grit rather than a clean tone (0 is clean)
-  engineLfoRate: 9, // how fast the engine "chugs" at a standstill, in pulses per second
-  engineLfoRange: 24, // how many more pulses per second at top speed
-  engineLfoDepth: 0.35, // how deep each chug dips the volume (0 none, 1 silent between chugs)
-  driftVolume: 0.06, // how loud the tyre slide is at a full-on drift
-  boostPitch: 140, // the boost note, in hertz
-  boostVolume: 0.07, // how loud the boost note is at full power
-  crashVolume: 0.4, // how loud the loudest crash is
-  smashVolume: 0.2, // how loud the loudest smash is
-  soundRamp: 0.05, // seconds a sound takes to glide to a new pitch or volume
   boostRumbleGap: 0.15, // seconds between rumble pulses while boosting
   crashRumbleWeak: 0.7, // the weak rumble motor's share of a crash's strength (0 to 1)
   crashRumbleMs: 120, // the shortest a crash rumble lasts, in milliseconds
@@ -87,6 +69,37 @@ export const TUNING = {
   boostRumbleStrong: 0.15, // the strong rumble motor's power while boosting (0 to 1)
   boostRumbleWeak: 0.3, // the weak rumble motor's power while boosting (0 to 1)
   boostRumbleMs: 120, // how long each boost rumble pulse lasts, in milliseconds
+};
+
+// TWEAK ME: the cop cars. They drive the same way your car does.
+export const COPS = {
+  name: "Cops",
+  count: 4, // how many patrol the island
+  pace: 1.06, // top speed, compared with your car without boost
+  cruise: 22, // metres per second they patrol at (22 is about 80 km/h)
+  cornering: 12, // how hard they take bends: higher is faster round corners
+  braking: 16, // how hard they reckon to brake for a bend (less than brakeDecel, so they manage it)
+  startAway: 350, // metres from you that a patrol starts, at least
+  flashSeconds: 1.2, // one full swap of the roof light, blue to white and back (don't go below 0.5)
+  seed: 4127, // the same number gives the same patrols
+};
+
+// TWEAK ME: the sounds. Volumes are 0 (off) to 1.
+export const SOUND = {
+  masterVolume: 0.6, // overall loudness of every sound
+  engineVolume: 0.045, // how loud the engine is flat-out
+  driftVolume: 0.22, // how loud the tyre hiss is at a full-on drift
+  boostVolume: 0.25, // how loud the boost whoosh is at full power
+  crashVolume: 0.9, // how loud the loudest crash is
+  smashVolume: 0.8, // how loud the loudest smash is
+  jingleVolume: 0.35, // how loud the lap jingles are
+  engineIdlePitch: 80, // engine note at a standstill, in hertz
+  engineRevRange: 130, // how far the note climbs as the revs rise, in hertz
+  engineGears: 4, // how many times the revs climb and drop on the way to top speed
+  engineBrightness: 700, // how much treble the engine has, in hertz (lower = softer and more muffled)
+  glide: 0.06, // seconds a sound takes to slide to a new pitch or volume
+  hearing: 120, // metres away at which other cars' noises fade to nothing
+  mostAtOnce: 8, // the most bangs and jingles that can be heard at once
 };
 
 // TWEAK ME: the controller. Sticks and triggers rest a little off zero, so tiny pushes are ignored.
@@ -140,6 +153,9 @@ export const COLOURS = {
   siren: "#ff4d4d", // a lit heat light
   sirenPart: "#b8862f", // how far the next heat light has filled
   carWindow: "#bfe9ff",
+  cop: "#2557d6", // cop cars: the body
+  copTrim: "#f4f7ff", // and their doors and roof
+  copLight: "#6fe0ff", // the flashing roof light swaps between this and copTrim
   skid: "#1b1d2b",
   smoke: "#ffffff",
   scorch: "#3b2412", // burnt grass

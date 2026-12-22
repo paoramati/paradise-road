@@ -1,6 +1,9 @@
 // What things in the game look like. World units are metres; x goes right, y goes
 // down (like the screen), and heading 0 faces right.
 
+import type { Random } from "./sim/rng";
+import type { LanePoint } from "./sim/roadnet";
+
 /** What a driver asks the car to do. Every input device produces exactly this. */
 export interface Controls {
   steer: number; // -1 (left) to 1 (right)
@@ -11,6 +14,10 @@ export interface Controls {
 }
 
 export interface Car {
+  role: "player" | "cop"; // who drives it: a person, or the simulation
+  away: boolean; // not in play: not moved, drawn, seen or heard. Its place in the list is used again
+  colour: string;
+  pace: number; // its top speed, compared with TUNING.topSpeed
   x: number;
   y: number;
   heading: number; // radians
@@ -172,10 +179,23 @@ export interface World {
   cars: Car[]; // one set of controls per car, same order
   /** The island. Shared by every world and never changed. */
   map: GameMap;
+  random: Random; // seeded, for anything left to chance
+  /** What each cop is up to, by car index. */
+  minds: Map<number, CopMind>;
   /** Ids of the props smashed in this world. A fresh world has none. */
   smashed: Set<number>;
   /** What happened during the last `advance` call (replaced at the start of each call). */
   events: SimEvent[];
+}
+
+/** What a cop is up to. */
+export interface CopMind {
+  route: LanePoint[]; // where it is driving, point by point
+  at: number; // the point of the route it has got to
+  still: number; // seconds since it last got anywhere
+  mark: Vec; // where that was
+  reverse: number; // seconds left backing up
+  tries: number; // times it has backed up lately
 }
 
 /** A camera that follows one car. It only reads the world. */
