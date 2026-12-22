@@ -71,6 +71,19 @@ export const TUNING = {
   boostRumbleMs: 120, // how long each boost rumble pulse lasts, in milliseconds
 };
 
+// TWEAK ME: the cop cars. They drive the same way your car does.
+export const COPS = {
+  name: "Cops",
+  count: 4, // how many patrol the island
+  pace: 1.06, // top speed, compared with your car without boost
+  cruise: 22, // metres per second they patrol at (22 is about 80 km/h)
+  cornering: 12, // how hard they take bends: higher is faster round corners
+  braking: 16, // how hard they reckon to brake for a bend (less than brakeDecel, so they manage it)
+  startAway: 350, // metres from you that a patrol starts, at least
+  flashSeconds: 1.2, // one full swap of the roof light, blue to white and back (don't go below 0.5)
+  seed: 4127, // the same number gives the same patrols
+};
+
 // TWEAK ME: the sounds. Volumes are 0 (off) to 1.
 export const SOUND = {
   masterVolume: 0.6, // overall loudness of every sound
@@ -140,6 +153,9 @@ export const COLOURS = {
   siren: "#ff4d4d", // a lit heat light
   sirenPart: "#b8862f", // how far the next heat light has filled
   carWindow: "#bfe9ff",
+  cop: "#2557d6", // cop cars: the body
+  copTrim: "#f4f7ff", // and their doors and roof
+  copLight: "#6fe0ff", // the flashing roof light swaps between this and copTrim
   skid: "#1b1d2b",
   smoke: "#ffffff",
   scorch: "#3b2412", // burnt grass

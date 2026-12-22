@@ -1,5 +1,5 @@
 // A car drawn from above, with a shadow.
-import { COLOURS } from "../data/tuning";
+import { COLOURS, COPS } from "../data/tuning";
 import type { Car } from "../types";
 import type { View } from "./topdown";
 
@@ -32,13 +32,32 @@ export function drawCar(v: View, car: Car) {
   cx.beginPath();
   cx.roundRect(-2.0, -1.4, 4.6, 3.2, 0.8);
   cx.fill();
-  cx.fillStyle = COLOURS.car;
+  cx.fillStyle = car.colour;
   cx.beginPath();
   cx.roundRect(-2.3, -1.2, 4.6, 2.4, 0.7);
   cx.fill();
+  if (car.role === "cop") {
+    // White doors, so it reads as a cop car from above.
+    cx.fillStyle = COLOURS.copTrim;
+    cx.fillRect(-0.9, -1.2, 2, 2.4);
+  }
   cx.fillStyle = COLOURS.carWindow;
   cx.beginPath();
   cx.roundRect(-0.3, -0.9, 1.3, 1.8, 0.3);
   cx.fill();
+  if (car.role === "cop") drawRoofLight(cx, v.world.time);
   cx.restore();
+}
+
+/** A light bar across the roof that fades gently from one colour to the other. */
+function drawRoofLight(cx: CanvasRenderingContext2D, time: number) {
+  const swap = 0.5 + 0.5 * Math.sin((time / COPS.flashSeconds) * Math.PI * 2);
+  for (const [side, share] of [[-0.8, swap], [0, 1 - swap]]) {
+    cx.fillStyle = COLOURS.copTrim;
+    cx.fillRect(-0.95, side, 0.55, 0.8);
+    cx.globalAlpha = share;
+    cx.fillStyle = COLOURS.copLight;
+    cx.fillRect(-0.95, side, 0.55, 0.8);
+    cx.globalAlpha = 1;
+  }
 }

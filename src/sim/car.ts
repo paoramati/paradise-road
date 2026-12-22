@@ -1,9 +1,9 @@
 // How one car handles. Arcade: quick, forgiving, no surprises.
-import { HEAT, TUNING } from "../data/tuning";
+import { COLOURS, HEAT, TUNING } from "../data/tuning";
 import type { Car, Controls, GameMap } from "../types";
 
 export function createCar(x: number, y: number, heading: number): Car {
-  return { x, y, heading, vx: 0, vy: 0, boostMeter: 0.5, boostLevel: 0, drifting: false, driftLevel: 0, boosting: false, boostLocked: false, lap: null, heat: 0, heatRoom: HEAT.burst, heatQuiet: 0 };
+  return { role: "player", away: false, colour: COLOURS.car, pace: 1, x, y, heading, vx: 0, vy: 0, boostMeter: 0.5, boostLevel: 0, drifting: false, driftLevel: 0, boosting: false, boostLocked: false, lap: null, heat: 0, heatRoom: HEAT.burst, heatQuiet: 0 };
 }
 
 export function stepCar(car: Car, c: Controls, map: GameMap, dt: number) {
@@ -23,6 +23,7 @@ export function stepCar(car: Car, c: Controls, map: GameMap, dt: number) {
   const hold = surface === "gravel" ? TUNING.gravelGrip : 1;
   const top =
     TUNING.topSpeed *
+    car.pace *
     (1 - (1 - TUNING.grassSpeed) * rough) *
     (1 + (TUNING.boostTopSpeed - 1) * car.boostLevel);
   const push = (boosting ? 1 : c.throttle) * (1 + (TUNING.boostAccel - 1) * car.boostLevel);
