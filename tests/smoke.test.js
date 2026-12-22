@@ -152,6 +152,8 @@ async function openPad(t) {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.addInitScript(FAKE_PAD);
   await page.goto(url);
+  // The first frame builds the island, which can outlast a quick button press. Wait for the second.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   return { page, errors };
 }
 

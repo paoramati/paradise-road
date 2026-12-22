@@ -17,6 +17,7 @@ const BREAKS: Partial<Record<ObjectKind, { pieces: number; scatter: number; size
   sign: { pieces: 9, scatter: 9, size: 1.8, width: 0.7, colours: [COLOURS.signGreen, COLOURS.barrier, COLOURS.signGreen] },
   chevron: { pieces: 7, scatter: 8, size: 1.1, width: 0.6, colours: [COLOURS.signBlack, COLOURS.laneLine, COLOURS.signBlack] },
   light: { pieces: 8, scatter: 8, size: 1, width: 0.4, colours: [COLOURS.signBlack, COLOURS.lights.red, COLOURS.lights.green] },
+  tree: { pieces: 16, scatter: 9, size: 1.6, width: 0.55, colours: [COLOURS.treeDark, COLOURS.treeLight, COLOURS.fence, COLOURS.treeDark] },
 };
 const PALETTE = [...new Set(Object.values(BREAKS).flatMap((b) => b!.colours))];
 
