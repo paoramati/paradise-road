@@ -1,7 +1,7 @@
 // Being chased. Each player car is clear, chased or searched for, and this says when that changes
 // and which cops are on the job. How they drive is in cops.ts.
 import { CHASE } from "../data/tuning";
-import type { Car, World } from "../types";
+import type { Bounds, Car, Vec, World } from "../types";
 import { noChase } from "./car";
 import { heatLevel } from "./heat";
 import { ROUTE_STEP, findRoute, nearestRoadSpot } from "./roadnet";
@@ -70,9 +70,36 @@ function callCops(world: World, player: number) {
   }
 }
 
-/** Whether this cop can see this car. */
-export function sees(_world: World, cop: Car, car: Car): boolean {
-  return Math.hypot(cop.x - car.x, cop.y - car.y) <= CHASE.sight;
+/** Whether a straight line between two places goes through a box, fattened by `room`. */
+function through(a: Vec, b: Vec, box: Bounds, room: number): boolean {
+  let near = 0;
+  let far = 1;
+  for (const [from, way, lo, hi] of [
+    [a.x, b.x - a.x, box.x0 - room, box.x1 + room],
+    [a.y, b.y - a.y, box.y0 - room, box.y1 + room],
+  ]) {
+    if (way === 0) {
+      if (from <= lo || from >= hi) return false;
+      continue;
+    }
+    const t = (lo - from) / way;
+    const u = (hi - from) / way;
+    near = Math.max(near, Math.min(t, u));
+    far = Math.min(far, Math.max(t, u));
+  }
+  return near < far;
+}
+
+/** Whether there is a building on the way from a to b, or within `room` metres of it. */
+export function walled(world: World, a: Vec, b: Vec, room = 0): boolean {
+  return world.map
+    .objectsIn(Math.min(a.x, b.x) - room, Math.min(a.y, b.y) - room, Math.max(a.x, b.x) + room, Math.max(a.y, b.y) + room)
+    .some((o) => o.kind === "building" && through(a, b, o.bounds, room));
+}
+
+/** Whether a cop at `cop` can see a car at `car`: near enough, and no building in the way. All round, as in a cartoon. */
+export function sees(world: World, cop: Vec, car: Vec): boolean {
+  return Math.hypot(cop.x - car.x, cop.y - car.y) <= CHASE.sight && !walled(world, cop, car);
 }
 
 /** Let every cop look, and say whether any of them can see the car. */
