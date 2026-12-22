@@ -47,7 +47,7 @@ export function advance(world: World, controls: Controls[], dt: number) {
       crashStep(world, i, from, FIXED_STEP);
       if (car.role !== "player") return; // heat and laps are only for people
       if (world.heat) heatStep(world, i, first, FIXED_STEP);
-      lapStep(world, i, from);
+      lapStep(world, i, from, FIXED_STEP);
     });
   }
 }

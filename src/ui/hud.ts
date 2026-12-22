@@ -43,6 +43,7 @@ export function ui() {
     light.style.setProperty("--part", i === level ? (car.heat - level).toFixed(2) : "0");
   });
   $("laptime").textContent = car.lap ? lapTime(game.world.time - car.lap.startedAt) : "-";
+  $("noheat").hidden = !car.lap?.protected;
   $("best").textContent = game.bestLap === null ? "-" : lapTime(game.bestLap);
   const said = game.notice?.text ?? "";
   // Only when it changes, so a screen reader says it once.
