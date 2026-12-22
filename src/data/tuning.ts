@@ -84,6 +84,18 @@ export const COPS = {
   seed: 4127, // the same number gives the same patrols
 };
 
+// TWEAK ME: being chased. Times are in seconds, distances in metres.
+export const CHASE = {
+  cops: [0, 1, 1, 1], // how many cops come after you at heat level 0, 1, 2 and 3
+  sight: 110, // how far a cop can see, when no building is in the way
+  lookEvery: 0.1, // seconds between a cop's looks
+  loseSeconds: 2, // unseen this long and they start searching
+  searchSeconds: 10, // search this long without seeing you and you have got away
+  answerSeconds: 30, // if no cop has seen you by now, they give up
+  lostBy: 500, // a cop this far behind calls in a nearer one
+  calling: 1, // seconds between asking whether a nearer cop should take over
+};
+
 // TWEAK ME: cars hitting cars.
 export const BUMP = {
   bounce: 0.3, // how much of the closing speed comes back (0 = they stick together, 1 = like marbles)

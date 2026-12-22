@@ -34,6 +34,17 @@ export interface Car {
   heat: number; // 0 to 3: how much trouble it is in (see sim/heat.ts)
   heatRoom: number; // how much heat can be added right now, so it cannot shoot up
   heatQuiet: number; // seconds since it last smashed something
+  chase: Chase; // whether the cops are after it (see sim/chase.ts)
+}
+
+/** Where a car stands with the cops. */
+export interface Chase {
+  state: "clear" | "chased" | "searching";
+  seen: Vec; // where it was last seen (or reported, before any cop has seen it)
+  found: boolean; // a cop has seen it during this chase
+  unseen: number; // seconds since a cop last saw it
+  waited: number; // seconds the chase has gone without any cop getting a look
+  left: number; // seconds left searching
 }
 
 /** A lap under way. It counts once every checkpoint has been passed in order. */
@@ -186,7 +197,8 @@ export type SimEvent =
       what: "start" | "finish" | "void";
       time: number; // seconds since the lap started
     }
-  | { type: "protection-lost"; car: number }; // left Alpha Road for too long on a protected lap
+  | { type: "protection-lost"; car: number } // left Alpha Road for too long on a protected lap
+  | { type: "escaped"; car: number }; // got away from the cops
 
 export interface World {
   time: number; // seconds of simulated time
@@ -209,6 +221,8 @@ export interface World {
 
 /** What a cop is up to. */
 export interface CopMind {
+  job: number | null; // the player car it is after, or null on patrol
+  sees: boolean; // it could see that car when it last looked
   route: LanePoint[]; // where it is driving, point by point
   at: number; // the point of the route it has got to
   still: number; // seconds since it last got anywhere

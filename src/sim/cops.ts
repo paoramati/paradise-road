@@ -13,7 +13,7 @@ const BACK_UP_FOR = 1.2;
 const GIVE_UP_AFTER = 3; // tries at one place before picking another route
 const LOST = 25; // metres off the route that means starting it again
 
-const freshMind = (): CopMind => ({ route: [], at: 0, still: 0, reverse: 0, tries: 0, mark: { x: 0, y: 0 } });
+const freshMind = (): CopMind => ({ job: null, sees: false, route: [], at: 0, still: 0, reverse: 0, tries: 0, mark: { x: 0, y: 0 } });
 
 /** Put a cop on the road at a spot, facing along its lane. A car that is away is used again. */
 export function addCop(world: World, spot: RoadSpot, way: Way = 1): number {

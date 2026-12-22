@@ -24,5 +24,6 @@ export function heatStep(world: World, index: number, first: number, dt: number)
     car.heatQuiet = 0;
     addHeat(car, HEAT.weights[e.kind] ?? 0);
   }
-  if (car.heatQuiet > HEAT.calmSeconds) car.heat = Math.max(0, car.heat - HEAT.fade * dt);
+  // Once the cops are after you it can only rise, until you get away.
+  if (car.chase.state === "clear" && car.heatQuiet > HEAT.calmSeconds) car.heat = Math.max(0, car.heat - HEAT.fade * dt);
 }
