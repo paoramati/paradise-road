@@ -18,7 +18,7 @@ Search `src/` for `TWEAK ME` (how it drives and looks is in `src/data/tuning.ts`
 | Folder           | What is in it                                                        |
 | ---------------- | -------------------------------------------------------------------- |
 | `src/data/`      | numbers, colours and the map (`tuning.ts`, `map.ts`)                 |
-| `src/sim/`       | how the game plays. Runs with no browser. `world.ts` moves everything on; `car.ts` is the handling; `map.ts` builds the island with `roads.ts`, `path.ts` (bends and widths), `scenery.ts`, `furniture.ts` (signs, lights, roundabout middles), `rng.ts` (the fixed seed), `grid.ts` (what is near here) and `geometry.ts` |
+| `src/sim/`       | how the game plays. Runs with no browser. `world.ts` moves everything on; `car.ts` is the handling; `roadnet.ts` knows how the roads join, and finds lanes and routes; `cops.ts` drives the cop cars; `map.ts` builds the island with `roads.ts`, `path.ts` (bends and widths), `scenery.ts`, `furniture.ts` (signs, lights, roundabout middles), `rng.ts` (the fixed seed), `grid.ts` (what is near here) and `geometry.ts` |
 | `src/camera/`    | a camera follows one car, only reads the world, and glides between the close and far zoom |
 | `src/input/`     | keyboard, Xbox controller and touch, all making the same controls   |
 | `src/render/`    | drawing. `topdown.ts` draws the world; `ground.ts`, `roads.ts`, `markings.ts` (the paint), `scenery.ts`, `furniture.ts`, `car.ts` and `minimap.ts` help |
@@ -29,13 +29,15 @@ Search `src/` for `TWEAK ME` (how it drives and looks is in `src/data/tuning.ts`
 | `src/game.ts`    | what is happening right now                                          |
 
 The world is measured in metres. `advance(world, controls, dt)` in `src/sim/world.ts`
-moves every car one fixed step at a time; `controls` has one entry per car.
+moves every car one fixed step at a time; `controls` has one entry per player car (cop cars drive themselves).
+The cop cars' numbers are `COPS` in `tuning.ts`.
 The island's size comes from `topSpeed` and `crossingSeconds` in `tuning.ts`.
 The map is hand-drawn data in `src/data/map.ts` (roads, regions, coast). A road is a list of corners,
 each with a bend radius, plus a width that can change along it (`stretches`). Roundabouts, slip roads,
 car parks, signs and lights are lists in the same file. `src/sim/map.ts` builds it,
 and `map.objectsIn(x0, y0, x1, y1)` finds the buildings, trees and so on in an area.
-Laps live in `src/sim/laps.ts` (the start line, checkpoints and which laps count); the best one is saved by `src/core/save.ts`.
+Laps live in `src/sim/laps.ts` (the start line, checkpoints and which laps count); the best one is saved by `src/core/save.ts`. A lap started with no heat is protected from it while the car keeps to Alpha Road.
+Heat (the three siren lights) lives in `src/sim/heat.ts`; its numbers are `HEAT` in `tuning.ts`.
 Crashes live in `src/sim/crash.ts` (bounces, smashes, the sea). `advance` leaves what happened in `world.events`; smashed props are in `world.smashed`.
 
 ## Checks

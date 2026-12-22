@@ -130,7 +130,7 @@ for (const [name, options] of [
     const [lap] = await box("#lap");
     const [notice] = await box("#notice");
     const [board] = await box(".board");
-    const others = [...(await box(".speed")), ...(await box("#boost")), ...(await box("#minimap")), ...(await box("#touch button"))];
+    const others = [...(await box(".speed")), ...(await box("#boost")), ...(await box("#heat")), ...(await box("#minimap")), ...(await box("#touch button"))];
     for (const b of [lap, notice]) {
       assert.ok(b.left >= board.left && b.right <= board.right && b.top >= board.top && b.bottom <= board.bottom, "off the board");
       for (const o of [...others, b === lap ? notice : lap])

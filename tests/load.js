@@ -7,15 +7,16 @@ async function loadSim() {
     server: { middlewareMode: true },
     logLevel: "silent",
   });
-  const [world, tuning, controls, map, data, geometry] = await Promise.all([
+  const [world, tuning, controls, map, data, geometry, heat] = await Promise.all([
     server.ssrLoadModule("/src/sim/world.ts"),
     server.ssrLoadModule("/src/data/tuning.ts"),
     server.ssrLoadModule("/src/sim/controls.ts"),
     server.ssrLoadModule("/src/sim/map.ts"),
     server.ssrLoadModule("/src/data/map.ts"),
     server.ssrLoadModule("/src/sim/geometry.ts"),
+    server.ssrLoadModule("/src/sim/heat.ts"),
   ]);
-  return { ...world, ...tuning, ...controls, ...map, ...data, ...geometry };
+  return { ...world, ...tuning, ...controls, ...map, ...data, ...geometry, ...heat };
 }
 async function loadInput() {
   await loadSim();
@@ -25,6 +26,8 @@ async function loadInput() {
   ]);
   return { ...pad, ...tuning };
 }
+async function loadRoadnet() { return server.ssrLoadModule("/src/sim/roadnet.ts"); }
+async function loadRng() { return server.ssrLoadModule("/src/sim/rng.ts"); }
 async function loadCamera() { return server.ssrLoadModule("/src/camera/camera.ts"); }
 async function loadGround() { return server.ssrLoadModule("/src/render/ground.ts"); }
 async function loadSkids() { return server.ssrLoadModule("/src/render/skids.ts"); }
@@ -34,4 +37,4 @@ async function loadMarkings() { return server.ssrLoadModule("/src/render/marking
 async function loadRoadDrawing() { return server.ssrLoadModule("/src/render/roads.ts"); }
 async function loadFurniture() { return server.ssrLoadModule("/src/sim/furniture.ts"); }
 const close = () => server?.close();
-module.exports = { loadInput, loadSim, loadCamera, loadGround, loadRender, loadSkids, loadSmashes, loadMarkings, loadRoadDrawing, loadFurniture, close };
+module.exports = { loadInput, loadSim, loadCamera, loadGround, loadRender, loadSkids, loadSmashes, loadMarkings, loadRoadDrawing, loadFurniture, loadRoadnet, loadRng, close };

@@ -1,7 +1,10 @@
 // Timed laps of Alpha Road. Checkpoints lie across the road all the way round, and the first is
 // the start line. A lap counts, either way round, when every one is passed in order.
+// A lap started with no heat is protected from it for as long as the car keeps to Alpha Road.
 import { CHECKPOINTS, START_LINE, alphaPoint } from "../data/map";
+import { HEAT } from "../data/tuning";
 import type { GameMap, Vec, World } from "../types";
+import { pastEdge } from "./map";
 import { Path, type Spot } from "./path";
 
 const cache = new WeakMap<GameMap, Spot[]>();
@@ -33,8 +36,27 @@ function crossing(gate: Spot, from: Vec, to: Vec): 1 | -1 | 0 {
   return a < 0 ? 1 : -1;
 }
 
+/** Whether a point is on Alpha Road or its verge. Slip roads and lay-bys beyond that are not. */
+function onAlpha(map: GameMap, { x, y }: Vec): boolean {
+  const reach = CHECKPOINTS.verge;
+  return map
+    .segmentsIn(x - reach, y - reach, x + reach, y + reach)
+    .some((s) => map.roads[s.road].kind === "alpha" && pastEdge(x, y, s) <= reach);
+}
+
+/** End a lap's protection, for good, once the car has been away from Alpha Road for more than a moment. */
+function guardStep(world: World, index: number, dt: number) {
+  const car = world.cars[index];
+  const lap = car.lap;
+  if (!lap?.protected) return;
+  lap.offFor = onAlpha(world.map, car) ? 0 : lap.offFor + dt;
+  if (lap.offFor <= HEAT.offRoadSeconds) return;
+  lap.protected = false;
+  world.events.push({ type: "protection-lost", car: index });
+}
+
 /** Keep one car's lap up to date after it has moved. `from` is where it was before the step. */
-export function lapStep(world: World, index: number, from: Vec) {
+export function lapStep(world: World, index: number, from: Vec, dt: number) {
   const car = world.cars[index];
   const gates = checkpoints(world.map);
   gates.forEach((gate, i) => {
@@ -46,7 +68,7 @@ export function lapStep(world: World, index: number, from: Vec) {
     if (i === 0) {
       if (lap && way === lap.way && lap.passed === gates.length - 1) say("finish");
       else if (lap && lap.passed > 0) say("void");
-      car.lap = { way, passed: 0, startedAt: world.time };
+      car.lap = { way, passed: 0, startedAt: world.time, protected: car.heat === 0, offFor: 0 };
       say("start");
       return;
     }
@@ -60,4 +82,5 @@ export function lapStep(world: World, index: number, from: Vec) {
       car.lap = null;
     }
   });
+  guardStep(world, index, dt);
 }

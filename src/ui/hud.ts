@@ -1,9 +1,13 @@
 // The numbers over the game, and the title and pause screen.
 import { $ } from "../core/canvas";
+import { COLOURS } from "../data/tuning";
 import { currentView, game } from "../game";
+import { heatLevel } from "../sim/heat";
 import { lapTime } from "./laps";
 
 export function listenForMenu(onPlay: () => void) {
+  $("heat").style.setProperty("--siren", COLOURS.siren);
+  $("heat").style.setProperty("--siren-part", COLOURS.sirenPart);
   $("play").addEventListener("click", () => {
     $("play").blur();
     onPlay();
@@ -21,7 +25,19 @@ export function ui() {
   boost.classList.toggle("on", car.boosting);
   boost.classList.toggle("low", !car.boosting && meter < 0.12);
   boost.classList.toggle("full", !car.boosting && meter >= 0.99);
+  const level = heatLevel(car);
+  const heat = $("heat");
+  heat.dataset.level = String(level);
+  heat.setAttribute("aria-valuenow", String(level));
+  heat.setAttribute("aria-valuetext", `${level} of 3`);
+  [...heat.children].forEach((child, i) => {
+    const light = child as HTMLElement;
+    light.classList.toggle("lit", i < level);
+    // how far the next light has filled
+    light.style.setProperty("--part", i === level ? (car.heat - level).toFixed(2) : "0");
+  });
   $("laptime").textContent = car.lap ? lapTime(game.world.time - car.lap.startedAt) : "-";
+  $("noheat").hidden = !car.lap?.protected;
   $("best").textContent = game.bestLap === null ? "-" : lapTime(game.bestLap);
   const said = game.notice?.text ?? "";
   // Only when it changes, so a screen reader says it once.

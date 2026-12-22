@@ -25,6 +25,6 @@ export function renderTopDown(v: View) {
   drawSkids(v);
   drawSmashes(v);
   drawScenery(v, "ground");
-  for (const car of v.world.cars) drawCar(v, car);
+  for (const car of v.world.cars) if (!car.away) drawCar(v, car);
   drawScenery(v, "canopy");
 }
