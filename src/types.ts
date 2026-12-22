@@ -33,6 +33,8 @@ export interface Lap {
   way: 1 | -1; // 1 goes round clockwise on the screen, -1 anticlockwise
   passed: number; // how many checkpoints since the start line
   startedAt: number; // world time when it crossed the start line
+  protected: boolean; // it started with no heat, so nothing builds any
+  offFor: number; // seconds in a row it has been off Alpha Road
 }
 
 export type Surface = "road" | "gravel" | "grass" | "ocean";
@@ -161,7 +163,8 @@ export type SimEvent =
       car: number;
       what: "start" | "finish" | "void";
       time: number; // seconds since the lap started
-    };
+    }
+  | { type: "protection-lost"; car: number }; // left Alpha Road for too long on a protected lap
 
 export interface World {
   time: number; // seconds of simulated time

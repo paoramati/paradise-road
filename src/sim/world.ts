@@ -36,7 +36,7 @@ export function advance(world: World, controls: Controls[], dt: number) {
       const first = world.events.length;
       crashStep(world, i, from, FIXED_STEP);
       heatStep(world, i, first, FIXED_STEP);
-      lapStep(world, i, from);
+      lapStep(world, i, from, FIXED_STEP);
     });
   }
 }
