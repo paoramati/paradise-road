@@ -60,8 +60,8 @@ function loop(now: number) {
     game.cameras.forEach((cam) => updateCamera(cam, game.world, dt, { width: W, height: H }, zoomTarget));
 
     const car = game.world.cars[0];
-    sound.update(car);
-    sound.play(game.world.events);
+    sound.update(car, input.controls.throttle);
+    sound.play(game.world.events, { car: 0, x: car.x, y: car.y });
     for (const e of game.world.events) {
       if (e.type === "crash")
         rumble(
