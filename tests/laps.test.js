@@ -114,6 +114,15 @@ test("turning back over a checkpoint and carrying on does not spoil the lap", ()
   assert.deepEqual(whats(follow(w, 1, 200, finished)), ["finish", "start"]); // and straight into the next lap
 });
 
+test("going round the end of a checkpoint and over it again does not spoil the lap", () => {
+  const w = S.createWorld();
+  const first = LAP() / S.CHECKPOINTS.count;
+  place(w, -60, 1);
+  follow(w, 1, 20); // past the first checkpoint
+  place(w, first - 60, 1); // back round the end of it, on the grass
+  assert.deepEqual(whats(follow(w, 1, 200, finished)), ["finish", "start"]);
+});
+
 test("driving round without crossing the start line times nothing", () => {
   const w = S.createWorld();
   place(w, 60, 1);

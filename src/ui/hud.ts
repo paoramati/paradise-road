@@ -1,6 +1,7 @@
 // The numbers over the game, and the title and pause screen.
 import { $ } from "../core/canvas";
-import { currentView, game, lapTime } from "../game";
+import { currentView, game } from "../game";
+import { lapTime } from "./laps";
 
 export function listenForMenu(onPlay: () => void) {
   $("play").addEventListener("click", () => {

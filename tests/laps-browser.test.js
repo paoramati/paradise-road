@@ -72,6 +72,8 @@ test("a finished lap is timed, the best is kept, and it survives a reload", asyn
   assert.match(await text(page, "#notice"), /new best/i);
   const best = seconds(await text(page, "#best"));
   assert.ok(best < first);
+  await drive(page, 0, 0, 0.3); // over the line again, as after a spin
+  assert.match(await text(page, "#notice"), /new best/i, "the good news must stay up");
 
   await page.reload();
   await page.locator("#play").click();

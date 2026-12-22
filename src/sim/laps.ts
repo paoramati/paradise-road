@@ -54,6 +54,7 @@ export function lapStep(world: World, index: number, from: Vec) {
     const place = lap.way > 0 ? i : gates.length - i; // which checkpoint of this lap it is
     if (way === lap.way && place === lap.passed + 1) lap.passed++;
     else if (way !== lap.way && place === lap.passed) lap.passed--; // went back over the last one
+    else if (way === lap.way && place === lap.passed) return; // went back round the end of it, then over it again
     else {
       say("void");
       car.lap = null;

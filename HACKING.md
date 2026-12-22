@@ -22,7 +22,7 @@ Search `src/` for `TWEAK ME` (how it drives and looks is in `src/data/tuning.ts`
 | `src/camera/`    | a camera follows one car, only reads the world, and glides between the close and far zoom |
 | `src/input/`     | keyboard, Xbox controller and touch, all making the same controls   |
 | `src/render/`    | drawing. `topdown.ts` draws the world; `ground.ts`, `roads.ts`, `markings.ts` (the paint), `scenery.ts`, `furniture.ts`, `car.ts` and `minimap.ts` help |
-| `src/ui/`        | the speed readout and the title screen                               |
+| `src/ui/`        | the speed and lap readouts, messages, and the title screen           |
 | `src/audio/`     | engine, drift, boost, crash and smash sounds, all made with code (`sound.ts`) |
 | `src/core/`      | canvas setup, and saving the best lap (`save.ts`)                    |
 | `src/types.ts`   | what things in the game look like                                    |
