@@ -209,4 +209,5 @@ export const HEAT = {
   climb: 0.12, // after that, the most heat that can be added each second
   calmSeconds: 4, // seconds without a smash before heat starts to fade
   fade: 0.12, // heat lost each second once it is fading
+  offRoadSeconds: 2, // a lap started with no heat builds none, until it is off Alpha Road this long
 };

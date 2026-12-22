@@ -37,6 +37,7 @@ function bang(e: SimEvent, listener: Listener): Bang | null {
     if (!mine || e.what === "void") return null;
     return { recipe: e.what === "finish" ? LAP_FINISHED : LAP_STARTED, strength: 0.7, volume: SOUND.jingleVolume };
   }
+  if (e.type !== "crash" && e.type !== "smash") return null; // other news is silent
   const near = mine ? 1 : nearness(e, listener);
   if (near <= 0) return null;
   if (e.type === "bump") return { recipe: BUMP_BONK, strength: e.strength, volume: SOUND.bumpVolume * near };

@@ -29,6 +29,23 @@ h1 {
   font-size: 18px;
   font-variant-numeric: tabular-nums;
 }
+/* A protected lap: a shield and the words, so it does not rest on colour */
+.hud .noheat {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.hud .noheat[hidden] {
+  display: none;
+}
+.noheat::before {
+  content: "";
+  width: 10px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+}
 .notice {
   position: absolute;
   left: 50%;
@@ -315,6 +332,33 @@ body.touch-on .meters {
   body.touch-on .meters {
     flex-direction: column;
     gap: 3px;
+  }
+  /* nor between the buttons and the map for the lap times side by side: stack them, with the shield
+     alone (still read out by name) beside them */
+  body.touch-on .hud .lap {
+    position: relative;
+    flex-direction: column;
+    gap: 0;
+    width: fit-content;
+    margin: 0 auto;
+  }
+  body.touch-on .hud .noheat {
+    position: absolute;
+    left: calc(100% + 4px);
+    top: 4px;
+    font-size: 0;
+  }
+  /* kept short, so messages still have room below */
+  body.touch-on .hud .lap,
+  body.touch-on .hud .speed {
+    line-height: 1.1;
+  }
+  body.touch-on .hud .speed b {
+    font-size: 22px;
+  }
+  body.touch-on .notice {
+    padding: 4px 10px;
+    font-size: 12px;
   }
 }
 body.touch-on .boost {

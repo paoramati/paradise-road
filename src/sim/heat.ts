@@ -7,6 +7,7 @@ export const heatLevel = (car: Car) => Math.floor(car.heat);
 
 /** Add trouble, but only as fast as heat is allowed to climb; the rest is let off. */
 function addHeat(car: Car, amount: number) {
+  if (car.lap?.protected) return; // cops can't ruin a timed lap
   const got = Math.min(amount, car.heatRoom, 3 - car.heat);
   car.heat += got;
   car.heatRoom -= got;

@@ -36,7 +36,7 @@ The map is hand-drawn data in `src/data/map.ts` (roads, regions, coast). A road 
 each with a bend radius, plus a width that can change along it (`stretches`). Roundabouts, slip roads,
 car parks, signs and lights are lists in the same file. `src/sim/map.ts` builds it,
 and `map.objectsIn(x0, y0, x1, y1)` finds the buildings, trees and so on in an area.
-Laps live in `src/sim/laps.ts` (the start line, checkpoints and which laps count); the best one is saved by `src/core/save.ts`.
+Laps live in `src/sim/laps.ts` (the start line, checkpoints and which laps count); the best one is saved by `src/core/save.ts`. A lap started with no heat is protected from it while the car keeps to Alpha Road.
 Heat (the three siren lights) lives in `src/sim/heat.ts`; its numbers are `HEAT` in `tuning.ts`.
 Crashes live in `src/sim/crash.ts` (bounces, smashes, the sea). `advance` leaves what happened in `world.events`; smashed props are in `world.smashed`.
 Car-on-car numbers are `BUMP` in `tuning.ts`, and cops in the sea `SEA`.

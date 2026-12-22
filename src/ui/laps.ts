@@ -23,6 +23,7 @@ export function recordLaps(game: { world: World; bestLap: number | null; notice:
   if (game.notice && world.time >= game.notice.until) game.notice = null;
   const show = (text: string, best = false) => (game.notice = { text, best, until: world.time + TUNING.noticeSeconds });
   for (const e of world.events) {
+    if (e.type === "protection-lost" && e.car === 0 && !game.notice?.best) show("Left Alpha Road: heat's on");
     if (e.type !== "lap" || e.car !== 0) continue;
     if (e.what === "finish") {
       if (game.bestLap === null || e.time < game.bestLap) {

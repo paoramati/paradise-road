@@ -55,7 +55,7 @@ export function advance(world: World, controls: Controls[], dt: number) {
       const from = froms[i];
       if (car.role !== "player" || !from) return; // heat and laps are only for people
       heatStep(world, i, first, FIXED_STEP);
-      lapStep(world, i, from);
+      lapStep(world, i, from, FIXED_STEP);
     });
     replaceCops(world);
   }
