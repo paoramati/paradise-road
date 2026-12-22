@@ -4,7 +4,7 @@ import { SOUND } from "../data/tuning";
 import type { Car, SimEvent, Vec } from "../types";
 import { startEngine } from "./engine";
 import { level } from "./kit";
-import { startBoost, startDrift } from "./loops";
+import { startBoost, startDrift, startSiren, type Voice } from "./loops";
 import { BUMP_BONK, CRASHES, LAP_FINISHED, LAP_STARTED, SMASHES, SPLASH, type Recipe } from "./recipes";
 
 /** Whose ears: one car, and where it is. */
@@ -17,11 +17,18 @@ export interface Mix {
   update(car: Car, throttle: number, at?: number): void;
   /** Once a frame with `world.events`. */
   play(events: readonly SimEvent[], listener: Listener, at?: number): void;
+  /** Once a frame: a siren for each cop listed, louder the nearer. Any not listed stop. */
+  sirens(cops: readonly Wailing[], listener: Listener, at?: number): void;
 }
 
-/** 1 right here, fading to 0 at `SOUND.hearing` metres away. */
-export function nearness(from: Vec, to: Vec): number {
-  return Math.max(0, 1 - Math.hypot(from.x - to.x, from.y - to.y) / SOUND.hearing) ** 2;
+/** 1 right here, fading to 0 at `range` metres away. */
+export function nearness(from: Vec, to: Vec, range = SOUND.hearing): number {
+  return Math.max(0, 1 - Math.hypot(from.x - to.x, from.y - to.y) / range) ** 2;
+}
+
+/** A siren to be heard: which cop, and where it is. */
+export interface Wailing extends Vec {
+  id: number;
 }
 
 interface Bang {
@@ -64,7 +71,21 @@ export function createMix(ctx: BaseAudioContext): Mix {
   const boost = startBoost(ctx, master);
   let playing: number[] = []; // when each one-off sound now playing will end
 
+  const wailing = new Map<number, Voice<number>>();
+
   return {
+    sirens(cops, listener, at = ctx.currentTime) {
+      for (const [id, voice] of wailing)
+        if (!cops.some((c) => c.id === id)) {
+          voice.stop(at);
+          wailing.delete(id);
+        }
+      for (const cop of cops) {
+        let voice = wailing.get(cop.id);
+        if (!voice) wailing.set(cop.id, (voice = startSiren(ctx, master)));
+        voice.update(nearness(cop, listener, SOUND.sirenHearing), at);
+      }
+    },
     update(car, throttle, at = ctx.currentTime) {
       engine.update({ speed: Math.hypot(car.vx, car.vy), throttle }, at);
       drift.update(car.drifting ? car.driftLevel : 0, at);

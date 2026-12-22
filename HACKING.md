@@ -38,6 +38,7 @@ car parks, signs and lights are lists in the same file. `src/sim/map.ts` builds 
 and `map.objectsIn(x0, y0, x1, y1)` finds the buildings, trees and so on in an area.
 Laps live in `src/sim/laps.ts` (the start line, checkpoints and which laps count); the best one is saved by `src/core/save.ts`. A lap started with no heat is protected from it while the car keeps to Alpha Road.
 Heat (the three siren lights) lives in `src/sim/heat.ts`; its numbers are `HEAT` in `tuning.ts`. The title screen can turn cops off (`toggleCops` in `game.ts`): no patrols and no heat.
+Being chased lives in `src/sim/chase.ts` (clear, chased, searching, and what a cop can see), with the numbers in `CHASE`. `render/arrows.ts` points to cops just out of view and `ui/chase.ts` says what is going on. `tests/driver.js` plays whole chases, to check they are fair.
 Crashes live in `src/sim/crash.ts` (bounces, smashes, the sea). `advance` leaves what happened in `world.events`; smashed props are in `world.smashed`.
 Car-on-car numbers are `BUMP` in `tuning.ts`, and cops in the sea `SEA`.
 

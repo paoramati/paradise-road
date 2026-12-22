@@ -1,5 +1,6 @@
 // A small map of the island: the roads, and the car with its nose showing which way it faces.
-import { COLOURS } from "../data/tuning";
+import { CHASE, COLOURS } from "../data/tuning";
+import { chasers } from "../sim/chase";
 import { checkpoints } from "../sim/laps";
 import type { GameMap, Road, World } from "../types";
 
@@ -76,6 +77,34 @@ const weight = (r: Road) => (r.kind === "alpha" ? 3 : r.kind === "lane" ? 0 : r.
 
 const cache = new WeakMap<GameMap, HTMLCanvasElement>();
 
+/** The cops after you, and while they search, the circle they search: it shrinks as their time runs out. */
+function drawChase(cx: CanvasRenderingContext2D, world: World, carIndex: number, scale: number, x: (m: number) => number, y: (m: number) => number) {
+  const { chase } = world.cars[carIndex];
+  cx.save();
+  cx.strokeStyle = COLOURS.copTrim;
+  if (chase.state === "searching") {
+    const left = Math.max(0, chase.left / CHASE.searchSeconds);
+    cx.beginPath();
+    cx.arc(x(chase.seen.x), y(chase.seen.y), Math.max(4, CHASE.searchRadius * scale * left), 0, Math.PI * 2);
+    cx.fillStyle = COLOURS.searchCircle;
+    cx.fill();
+    cx.lineWidth = 2;
+    cx.setLineDash([4, 3]);
+    cx.stroke();
+    cx.setLineDash([]);
+  }
+  for (const i of chasers(world, carIndex)) {
+    const cop = world.cars[i];
+    cx.beginPath();
+    cx.arc(x(cop.x), y(cop.y), 4.5, 0, Math.PI * 2);
+    cx.lineWidth = 3.5;
+    cx.stroke();
+    cx.fillStyle = COLOURS.cop;
+    cx.fill();
+  }
+  cx.restore();
+}
+
 export function drawMinimap(cx: CanvasRenderingContext2D, world: World, carIndex: number) {
   let island = cache.get(world.map);
   if (!island) {
@@ -87,9 +116,11 @@ export function drawMinimap(cx: CanvasRenderingContext2D, world: World, carIndex
   }
   cx.drawImage(island, 0, 0);
 
-  // The car: an arrow. North is up, like the main view.
   const car = world.cars[carIndex];
-  const { x, y } = fit(world.map);
+  const { scale, x, y } = fit(world.map);
+  drawChase(cx, world, carIndex, scale, x, y);
+
+  // The car: an arrow. North is up, like the main view.
   cx.save();
   cx.translate(x(car.x), y(car.y));
   cx.rotate(car.heading);

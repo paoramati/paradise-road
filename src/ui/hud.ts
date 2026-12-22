@@ -3,6 +3,7 @@ import { $ } from "../core/canvas";
 import { COLOURS } from "../data/tuning";
 import { currentView, game, toggleCops } from "../game";
 import { heatLevel } from "../sim/heat";
+import { showChase } from "./chase";
 import { lapTime } from "./laps";
 
 export function listenForMenu(onPlay: () => void) {
@@ -42,6 +43,7 @@ export function ui() {
     // how far the next light has filled
     light.style.setProperty("--part", i === level ? (car.heat - level).toFixed(2) : "0");
   });
+  showChase(car.chase);
   $("laptime").textContent = car.lap ? lapTime(game.world.time - car.lap.startedAt) : "-";
   $("noheat").hidden = !car.lap?.protected;
   $("best").textContent = game.bestLap === null ? "-" : lapTime(game.bestLap);

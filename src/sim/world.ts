@@ -5,6 +5,7 @@ import type { Controls, World } from "../types";
 import { createCar, stepCar } from "./car";
 import { bumpStep } from "./bump";
 import type { Pose } from "./collide";
+import { chaseStep } from "./chase";
 import { copControls, replaceCops, startPatrols } from "./cops";
 import { crashStep } from "./crash";
 import { heatStep } from "./heat";
@@ -55,7 +56,10 @@ export function advance(world: World, controls: Controls[], dt: number) {
     world.cars.forEach((car, i) => {
       const from = froms[i];
       if (car.role !== "player" || !from) return; // heat and laps are only for people
-      if (world.heat) heatStep(world, i, first, FIXED_STEP);
+      if (world.heat) {
+        heatStep(world, i, first, FIXED_STEP);
+        chaseStep(world, i, FIXED_STEP);
+      }
       lapStep(world, i, from, FIXED_STEP);
     });
     replaceCops(world);

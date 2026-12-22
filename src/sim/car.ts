@@ -1,9 +1,11 @@
 // How one car handles. Arcade: quick, forgiving, no surprises.
 import { BUMP, COLOURS, HEAT, TUNING } from "../data/tuning";
-import type { Car, Controls, GameMap } from "../types";
+import type { Car, Chase, Controls, GameMap } from "../types";
+
+export const noChase = (): Chase => ({ state: "clear", seen: { x: 0, y: 0 }, found: false, unseen: 0, waited: 0, left: 0 });
 
 export function createCar(x: number, y: number, heading: number): Car {
-  return { role: "player", away: false, colour: COLOURS.car, pace: 1, spin: 0, x, y, heading, vx: 0, vy: 0, boostMeter: 0.5, boostLevel: 0, drifting: false, driftLevel: 0, boosting: false, boostLocked: false, lap: null, heat: 0, heatRoom: HEAT.burst, heatQuiet: 0 };
+  return { role: "player", away: false, colour: COLOURS.car, pace: 1, spin: 0, x, y, heading, vx: 0, vy: 0, boostMeter: 0.5, boostLevel: 0, drifting: false, driftLevel: 0, boosting: false, boostLocked: false, lap: null, heat: 0, heatRoom: HEAT.burst, heatQuiet: 0, chase: noChase() };
 }
 
 export function stepCar(car: Car, c: Controls, map: GameMap, dt: number) {

@@ -79,9 +79,34 @@ export const COPS = {
   cruise: 22, // metres per second they patrol at (22 is about 80 km/h)
   cornering: 12, // how hard they take bends: higher is faster round corners
   braking: 16, // how hard they reckon to brake for a bend (less than brakeDecel, so they manage it)
+  chaseCornering: 18, // the same when chasing: higher means they dare more (and overshoot more)
+  searchSpeed: 18, // metres per second while having a look round for you
   startAway: 350, // metres from you that a patrol starts, at least
   flashSeconds: 1.2, // one full swap of the roof light, blue to white and back (don't go below 0.5)
   seed: 4127, // the same number gives the same patrols
+};
+
+// TWEAK ME: being chased. Times are in seconds, distances in metres.
+export const CHASE = {
+  cops: [0, 1, 1, 1], // how many cops come after you at heat level 0, 1, 2 and 3
+  sight: 110, // how far a cop can see, when no building is in the way
+  lookEvery: 0.1, // seconds between a cop's looks
+  loseSeconds: 2, // unseen this long and they start searching
+  searchSeconds: 12, // search this long without seeing you and you have got away
+  answerSeconds: 30, // if no cop has seen you by now, they give up
+  nearlyThere: 900, // unless one is this close, and then they give it as long again
+  lostBy: 500, // a cop this far behind calls in a nearer one
+  calling: 1, // seconds between asking whether a nearer cop should take over
+  replan: 1, // seconds between a chasing cop's looks at the map
+  turnRound: 80, // turn round in the road if that saves at least this far
+  direct: 70, // nearer than this, and in sight, a cop drives straight at you
+  lead: 0.6, // it aims this many seconds ahead of where you are
+  ramSpeed: 8, // metres per second faster than you it closes in at, when near
+  stopped: 6, // slower than this (metres per second) and it pulls up beside you instead
+  beside: 3.6, // how far to the side of you it pulls up
+  searchRadius: 180, // how big the search circle starts
+  arrowRange: 200, // an arrow points to a chasing cop out of view but nearer than this
+  arrowSize: 18, // how big that arrow is drawn, in pixels of the picture
 };
 
 // TWEAK ME: cars hitting cars.
@@ -120,6 +145,11 @@ export const SOUND = {
   smashVolume: 0.8, // how loud the loudest smash is
   bumpVolume: 0.8, // how loud the loudest car-on-car bump is
   splashVolume: 0.9, // how loud a cop going in the sea is
+  sirenVolume: 0.05, // how loud a siren right beside you is
+  sirenHigh: 620, // the "wee" of the siren, in hertz
+  sirenLow: 470, // and the "oo"
+  sirenSwap: 0.65, // seconds on each note
+  sirenHearing: 260, // metres away at which a siren fades to nothing
   jingleVolume: 0.35, // how loud the lap jingles are
   engineIdlePitch: 80, // engine note at a standstill, in hertz
   engineRevRange: 130, // how far the note climbs as the revs rise, in hertz
@@ -183,6 +213,7 @@ export const COLOURS = {
   carWindow: "#bfe9ff",
   cop: "#2557d6", // cop cars: the body
   copTrim: "#f4f7ff", // and their doors and roof
+  searchCircle: "#2557d655", // on the minimap, where they are looking for you
   copLight: "#6fe0ff", // the flashing roof light swaps between this and copTrim
   skid: "#1b1d2b",
   smoke: "#ffffff",
