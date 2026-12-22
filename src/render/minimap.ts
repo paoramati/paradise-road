@@ -1,4 +1,5 @@
 // A small map of the island: the roads, and the car with its nose showing which way it faces.
+import { PAINT_MIDDLE, PAINT_SHOP } from "../data/map";
 import { CHASE, COLOURS } from "../data/tuning";
 import { chasers } from "../sim/chase";
 import { checkpoints } from "../sim/laps";
@@ -53,7 +54,7 @@ export function paintIslandMap(cx: CanvasRenderingContext2D, map: GameMap) {
   roads(0.7, () => COLOURS.gravelEdge, order.filter((r) => r.surface === "gravel"));
   cx.fillStyle = COLOURS.road;
   for (const a of map.areas)
-    if (a.kind === "carpark") {
+    if (a.kind !== "garden") {
       const [p, , q] = a.poly;
       cx.fillRect(x(p.x), y(p.y), (q.x - p.x) * scale, (q.y - p.y) * scale);
     }
@@ -105,6 +106,33 @@ function drawChase(cx: CanvasRenderingContext2D, world: World, carIndex: number,
   cx.restore();
 }
 
+/** The paint shop: a drop of paint. Bigger, with a ring round it, while the cops are after you. */
+function drawShop(cx: CanvasRenderingContext2D, x: number, y: number, wanted: boolean) {
+  cx.save();
+  cx.translate(x, y);
+  if (wanted) {
+    cx.scale(1.3, 1.3);
+    cx.beginPath();
+    cx.arc(0, 0.5, 8, 0, Math.PI * 2);
+    cx.lineWidth = 1.5;
+    cx.strokeStyle = COLOURS.signText;
+    cx.stroke();
+  }
+  cx.beginPath();
+  cx.moveTo(0, -7);
+  cx.bezierCurveTo(2, -3.5, 4.5, -1, 4.5, 1.5);
+  cx.arc(0, 1.5, 4.5, 0, Math.PI);
+  cx.bezierCurveTo(-4.5, -1, -2, -3.5, 0, -7);
+  cx.lineWidth = 2.5;
+  cx.strokeStyle = COLOURS.shopSign;
+  cx.stroke();
+  cx.fillStyle = COLOURS.shopMarker;
+  cx.fill();
+  cx.fillStyle = COLOURS.signText; // the shine on it
+  cx.fillRect(-2.5, 0.5, 1.5, 2.5);
+  cx.restore();
+}
+
 export function drawMinimap(cx: CanvasRenderingContext2D, world: World, carIndex: number) {
   let island = cache.get(world.map);
   if (!island) {
@@ -118,6 +146,8 @@ export function drawMinimap(cx: CanvasRenderingContext2D, world: World, carIndex
 
   const car = world.cars[carIndex];
   const { scale, x, y } = fit(world.map);
+  // Under the cops and you, so it never hides either.
+  drawShop(cx, x(PAINT_SHOP.x), y(PAINT_MIDDLE), car.chase.state !== "clear");
   drawChase(cx, world, carIndex, scale, x, y);
 
   // The car: an arrow. North is up, like the main view.

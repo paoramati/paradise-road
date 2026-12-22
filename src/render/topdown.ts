@@ -3,6 +3,7 @@
 import type { Camera, World } from "../types";
 import { drawCar } from "./car";
 import { drawGround } from "./ground";
+import { drawPaintShop, drawPaintSplashes, type PaintSplash } from "./paintshop";
 import { drawRoads } from "./roads";
 import { drawScenery } from "./scenery";
 import { drawSkids, type Skids } from "./skids";
@@ -18,6 +19,7 @@ export interface View {
   skids?: Skids; // marks left on the ground (a picture only)
   smashes?: Smashes; // broken pieces lying on the ground (a picture only)
   splashes?: Splash[]; // cops in the sea (a picture only)
+  paints?: PaintSplash[]; // fresh paint by the shop (a picture only)
 }
 
 export function renderTopDown(v: View) {
@@ -27,7 +29,9 @@ export function renderTopDown(v: View) {
   drawSkids(v);
   drawSmashes(v);
   drawScenery(v, "ground");
+  drawPaintSplashes(v);
   for (const car of v.world.cars) if (!car.away) drawCar(v, car);
   drawSplashes(v);
   drawScenery(v, "canopy");
+  drawPaintShop(v);
 }

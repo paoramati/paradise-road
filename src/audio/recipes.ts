@@ -37,6 +37,17 @@ export const SPLASH: Recipe = (ctx, dest, strength, at) => {
   return 0.5;
 };
 
+/** Fresh paint: a soft splat, then a squelch that slides back up. */
+export const PAINT_SPLAT: Recipe = (ctx, dest, strength, at) => {
+  const v = loud(strength);
+  const p = 120 * wobble();
+  puff(ctx, dest, { at, seconds: 0.18, from: 900 * wobble(), to: 250, peak: v * 0.8, type: "lowpass" });
+  note(ctx, dest, { at, seconds: 0.16, from: p * 2, to: p * 0.7, peak: v * 0.6 });
+  note(ctx, dest, { at: at + 0.12, seconds: 0.22, from: p, to: p * 2.6, peak: v * 0.45, type: "triangle" });
+  puff(ctx, dest, { at: at + 0.14, seconds: 0.2, from: 500, to: 1300, peak: v * 0.35, q: 2 });
+  return 0.4;
+};
+
 /** Car on car: a rubbery "boing" over a little crunch. */
 export const BUMP_BONK: Recipe = (ctx, dest, strength, at) => {
   const v = loud(strength);

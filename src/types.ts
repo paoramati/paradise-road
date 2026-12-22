@@ -35,6 +35,14 @@ export interface Car {
   heatRoom: number; // how much heat can be added right now, so it cannot shoot up
   heatQuiet: number; // seconds since it last smashed something
   chase: Chase; // whether the cops are after it (see sim/chase.ts)
+  visit: PaintVisit | null; // its trip through the paint shop, until it is right out again (see sim/paint.ts)
+}
+
+/** One trip through the paint shop. */
+export interface PaintVisit {
+  side: 1 | -1; // which end it came in: 1 the south, -1 the north
+  seen: boolean; // a cop could see it go in
+  painted: boolean; // it has had its new colour
 }
 
 /** Where a car stands with the cops. */
@@ -131,7 +139,7 @@ export interface RoadSegment {
 
 /** A patch of ground that is not a road: a car park (tarmac) or a planted strip (only a picture). */
 export interface Area {
-  kind: "carpark" | "garden";
+  kind: "carpark" | "garden" | "drive"; // "drive" is the way through the paint shop
   name: string;
   poly: Vec[];
 }
@@ -198,7 +206,16 @@ export type SimEvent =
       time: number; // seconds since the lap started
     }
   | { type: "protection-lost"; car: number } // left Alpha Road for too long on a protected lap
-  | { type: "escaped"; car: number }; // got away from the cops
+  | { type: "escaped"; car: number } // got away from the cops
+  | {
+      type: "paint"; // went through the paint shop and got a new colour
+      car: number;
+      outcome: "lost" | "seen" | "plain"; // it shook the cops off; they saw it go in; or nobody was after it
+      colour: string; // the new one
+      x: number; // the way out
+      y: number;
+      dy: 1 | -1; // which way it is heading
+    };
 
 export interface World {
   time: number; // seconds of simulated time

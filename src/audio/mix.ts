@@ -5,7 +5,7 @@ import type { Car, SimEvent, Vec } from "../types";
 import { startEngine } from "./engine";
 import { level } from "./kit";
 import { startBoost, startDrift, startSiren, type Voice } from "./loops";
-import { BUMP_BONK, CRASHES, LAP_FINISHED, LAP_STARTED, SMASHES, SPLASH, type Recipe } from "./recipes";
+import { BUMP_BONK, CRASHES, LAP_FINISHED, LAP_STARTED, PAINT_SPLAT, SMASHES, SPLASH, type Recipe } from "./recipes";
 
 /** Whose ears: one car, and where it is. */
 export interface Listener extends Vec {
@@ -44,9 +44,10 @@ function bang(e: SimEvent, listener: Listener): Bang | null {
     if (!mine || e.what === "void") return null;
     return { recipe: e.what === "finish" ? LAP_FINISHED : LAP_STARTED, strength: 0.7, volume: SOUND.jingleVolume };
   }
-  if (e.type !== "crash" && e.type !== "smash" && e.type !== "bump" && e.type !== "splash") return null; // other news is silent
+  if (e.type !== "crash" && e.type !== "smash" && e.type !== "bump" && e.type !== "splash" && e.type !== "paint") return null; // other news is silent
   const near = mine ? 1 : nearness(e, listener);
   if (near <= 0) return null;
+  if (e.type === "paint") return { recipe: PAINT_SPLAT, strength: 0.8, volume: SOUND.paintVolume * near };
   if (e.type === "bump") return { recipe: BUMP_BONK, strength: e.strength, volume: SOUND.bumpVolume * near };
   if (e.type === "splash") return { recipe: SPLASH, strength: 1, volume: SOUND.splashVolume * near };
   const recipe = e.type === "crash" ? (CRASHES[e.kind] ?? CRASHES.building) : (SMASHES[e.kind] ?? SMASHES.fence);

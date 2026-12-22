@@ -13,7 +13,7 @@ const STYLES = {
   decent: { cornering: 24, flee: true, boost: true, drift: true },
 };
 
-function driver(S, N, w, random, style, inTown) {
+function driver(S, N, w, random, style, inTown, heading) {
   const how = STYLES[style];
   if (!how) return () => S.noControls();
   const car = w.cars[0];
@@ -24,6 +24,7 @@ function driver(S, N, w, random, style, inTown) {
 
   /** Somewhere new in the same sort of country, on the far side from the cops if they're fleeing. */
   function plan() {
+    if (heading?.()) return void ([route, at] = [shopRoute(S, N, w), 0]);
     const cops = w.cars.filter((c, i) => w.minds.get(i)?.job === 0);
     const from = N.nearestRoadSpot(w.map, car.x, car.y);
     let best = null;
@@ -55,8 +56,11 @@ function driver(S, N, w, random, style, inTown) {
     at = 0;
   }
 
+  let shopping = false;
   return () => {
     const c = S.noControls();
+    // The moment they decide on the paint shop, they turn for it.
+    if (!shopping && heading?.()) [shopping, route] = [true, []];
     if (
       route.length < 2 ||
       at >= route.length - 6 ||
@@ -120,12 +124,42 @@ function driver(S, N, w, random, style, inTown) {
   };
 }
 
+/** The way to the paint shop: by road to whichever end is nearer, round into the drive and straight through. */
+function shopRoute(S, N, w) {
+  const car = w.cars[0];
+  const { x, from, to } = S.PAINT_SHOP;
+  let best = null;
+  for (const [mouth, other] of [[from, to], [to, from]]) {
+    const way = N.findRoute(w.map, N.nearestRoadSpot(w.map, car.x, car.y), N.nearestRoadSpot(w.map, x, mouth), car.heading);
+    if (!way) continue;
+    while (way.length > 1 && Math.abs(way[way.length - 1].x - x) < 16) way.pop();
+    const last = way[way.length - 1];
+    const down = Math.sign(other - mouth);
+    const corner = { x, y: last.y };
+    const enter = { x, y: mouth + down * 24 };
+    const line = [];
+    for (let t = 0.2; t <= 1; t += 0.2)
+      line.push({
+        x: (1 - t) ** 2 * last.x + 2 * t * (1 - t) * corner.x + t * t * enter.x,
+        y: (1 - t) ** 2 * last.y + 2 * t * (1 - t) * corner.y + t * t * enter.y,
+      });
+    for (let y = enter.y + down * 3; (other - y) * down > 0; y += down * 3) line.push({ x, y });
+    for (const p of line) {
+      const was = way[way.length - 1];
+      const far = Math.hypot(p.x - was.x, p.y - was.y) || 1;
+      way.push({ ...p, dx: (p.x - was.x) / far, dy: (p.y - was.y) / far });
+    }
+    if (!best || way.length < best.length) best = way;
+  }
+  return best ?? [];
+}
+
 /**
  * Play one chase from a random street in town or road in the country, with the patrols wherever
  * they happen to be. Gives how it ended, when a cop first saw the player, when one first got
  * right up to them, and what the simulation cost per step.
  */
-function chase(S, N, rng, { seed, style, inTown, limit = 90, tail = false }) {
+function chase(S, N, rng, { seed, style, inTown, limit = 90, tail = false, shop = null }) {
   const usual = S.COPS.seed;
   S.COPS.seed = 1000 + seed;
   const w = S.createWorld({ cops: true });
@@ -149,7 +183,8 @@ function chase(S, N, rng, { seed, style, inTown, limit = 90, tail = false }) {
     const cop = w.cars.find((c, i) => w.minds.get(i)?.job === 0);
     Object.assign(cop, { x: player.x - lane.dx * 30, y: player.y - lane.dy * 30, heading: player.heading, vx: 0, vy: 0 });
   }
-  const drive = driver(S, N, w, random, style, inTown);
+  // `shop` says when to give up running about and make for the paint shop.
+  const drive = driver(S, N, w, random, style, inTown, shop && (() => shop(w)));
   const result = {
     end: "chased",
     time: limit,
@@ -172,6 +207,8 @@ function chase(S, N, rng, { seed, style, inTown, limit = 90, tail = false }) {
     if (found && result.seen === null) result.seen = t;
     if (state === "searching" && was !== "searching") result.searches++;
     was = state;
+    const painted = w.events.find((e) => e.type === "paint");
+    if (painted && painted.outcome !== "plain") return { ...result, end: painted.outcome, time: t, cost: spent / steps };
     if (
       result.reached === null &&
       w.cars.some(

@@ -9,6 +9,7 @@ import type { Controls } from "./types";
 import { holdOff, listenForInput, pollInput, releaseInput, rumble } from "./input";
 import { drawArrows, placeArrows } from "./render/arrows";
 import { drawMinimap } from "./render/minimap";
+import { recordPaint } from "./render/paintshop";
 import { recordSkids } from "./render/skids";
 import { recordSmashes } from "./render/smashes";
 import { recordSplashes } from "./render/splashes";
@@ -61,6 +62,7 @@ function loop(now: number) {
     recordSkids(game.skids, game.world);
     recordSmashes(game.smashes, game.world);
     recordSplashes(game.splashes, game.world);
+    recordPaint(game.paints, game.world);
     recordLaps(game);
     recordChase(game);
     const zoomTarget = currentView() === "close" ? TUNING.closeZoom : TUNING.farZoom;
@@ -92,6 +94,7 @@ function loop(now: number) {
     skids: game.skids,
     smashes: game.smashes,
     splashes: game.splashes,
+    paints: game.paints,
     width: W,
     height: H,
   });

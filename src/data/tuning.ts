@@ -151,6 +151,7 @@ export const SOUND = {
   sirenSwap: 0.65, // seconds on each note
   sirenHearing: 260, // metres away at which a siren fades to nothing
   jingleVolume: 0.35, // how loud the lap jingles are
+  paintVolume: 0.6, // how loud the splat of fresh paint is
   engineIdlePitch: 80, // engine note at a standstill, in hertz
   engineRevRange: 130, // how far the note climbs as the revs rise, in hertz
   engineGears: 4, // how many times the revs climb and drop on the way to top speed
@@ -221,6 +222,18 @@ export const COLOURS = {
   flame: "#ff8a1f",
   flameCore: "#fff0a0",
   shadow: "#0003",
+  shopRoof: "#fdf6e3", // the paint shop
+  shopSign: "#22252e",
+  shopMarker: "#ff7ad9", // the drop of paint on the minimap
+};
+
+// TWEAK ME: the paint shop. You always come out a different colour from the one you went in with.
+// Keep these well away from the cops' blue and white, or you could be taken for one.
+export const PAINT = {
+  colours: [COLOURS.car, "#ff9a1f", "#ffe22e", "#ff7ad9", "#8a5a2b", "#00a884"],
+  splashSeconds: 3, // how long the splash of paint stays on the ground at the way out
+  lost: "Fresh paint: they lost you!",
+  seen: "They saw you go in!",
 };
 
 // TWEAK ME: heat, the trouble you are in. Three siren lights: heat 1 lights one, 3 lights them all.
