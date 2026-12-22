@@ -36,6 +36,7 @@ each with a bend radius, plus a width that can change along it (`stretches`). Ro
 car parks, signs and lights are lists in the same file. `src/sim/map.ts` builds it,
 and `map.objectsIn(x0, y0, x1, y1)` finds the buildings, trees and so on in an area.
 Laps live in `src/sim/laps.ts` (the start line, checkpoints and which laps count); the best one is saved by `src/core/save.ts`.
+Heat (the three siren lights) lives in `src/sim/heat.ts`; its numbers are `HEAT` in `tuning.ts`.
 Crashes live in `src/sim/crash.ts` (bounces, smashes, the sea). `advance` leaves what happened in `world.events`; smashed props are in `world.smashed`.
 
 ## Checks

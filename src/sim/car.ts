@@ -1,9 +1,9 @@
 // How one car handles. Arcade: quick, forgiving, no surprises.
-import { TUNING } from "../data/tuning";
+import { HEAT, TUNING } from "../data/tuning";
 import type { Car, Controls, GameMap } from "../types";
 
 export function createCar(x: number, y: number, heading: number): Car {
-  return { x, y, heading, vx: 0, vy: 0, boostMeter: 0.5, boostLevel: 0, drifting: false, driftLevel: 0, boosting: false, boostLocked: false, lap: null };
+  return { x, y, heading, vx: 0, vy: 0, boostMeter: 0.5, boostLevel: 0, drifting: false, driftLevel: 0, boosting: false, boostLocked: false, lap: null, heat: 0, heatRoom: HEAT.burst, heatQuiet: 0 };
 }
 
 export function stepCar(car: Car, c: Controls, map: GameMap, dt: number) {

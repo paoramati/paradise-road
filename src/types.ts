@@ -23,6 +23,9 @@ export interface Car {
   boosting: boolean; // boost is held and the meter has some left
   boostLocked: boolean; // ran dry while boost was held: let go of boost to use it again
   lap: Lap | null; // the timed lap of Alpha Road it is on, if any
+  heat: number; // 0 to 3: how much trouble it is in (see sim/heat.ts)
+  heatRoom: number; // how much heat can be added right now, so it cannot shoot up
+  heatQuiet: number; // seconds since it last smashed something
 }
 
 /** A lap under way. It counts once every checkpoint has been passed in order. */

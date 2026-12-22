@@ -3,6 +3,7 @@ import { START } from "../data/map";
 import type { Controls, World } from "../types";
 import { createCar, stepCar } from "./car";
 import { crashStep } from "./crash";
+import { heatStep } from "./heat";
 import { lapStep } from "./laps";
 import { createMap } from "./map";
 
@@ -32,7 +33,9 @@ export function advance(world: World, controls: Controls[], dt: number) {
       if (!controls[i]) return;
       const from = { x: car.x, y: car.y, heading: car.heading };
       stepCar(car, controls[i], world.map, FIXED_STEP);
+      const first = world.events.length;
       crashStep(world, i, from, FIXED_STEP);
+      heatStep(world, i, first, FIXED_STEP);
       lapStep(world, i, from);
     });
   }

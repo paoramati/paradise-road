@@ -49,6 +49,40 @@ h1 {
   background: #ffd23f;
   color: #1b1f3b;
 }
+.meters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Three siren lights: hollow and dim when out, solid, ringed and glowing when lit */
+.heat {
+  display: flex;
+  gap: 4px;
+}
+.heat i {
+  width: 11px;
+  height: 14px;
+  border: 2px solid #fff8;
+  border-radius: 999px 999px 2px 2px;
+  /* the light being filled rises from the bottom */
+  background: linear-gradient(to top, var(--siren-part) calc(var(--part, 0) * 100%), #0007 0);
+}
+.heat i.lit {
+  border-color: #fff;
+  background: radial-gradient(circle at 50% 35%, #fff 0 2px, var(--siren) 4px);
+  box-shadow: 0 0 9px 2px var(--siren);
+  animation: siren 2s ease-in-out infinite;
+}
+@keyframes siren {
+  50% {
+    box-shadow: 0 0 4px 0 var(--siren);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heat i.lit {
+    animation: none;
+  }
+}
 .boost {
   display: flex;
   align-items: center;
@@ -272,6 +306,16 @@ body.touch-on .hud .lap {
 }
 body.touch-on .hud .lap b {
   font-size: 14px;
+}
+body.touch-on .meters {
+  justify-content: center;
+}
+/* Held upright there is no room beside the meter: the lights go under it, clear of the map */
+@media (orientation: portrait) {
+  body.touch-on .meters {
+    flex-direction: column;
+    gap: 3px;
+  }
 }
 body.touch-on .boost {
   justify-content: center;

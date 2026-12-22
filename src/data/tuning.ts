@@ -137,6 +137,8 @@ export const COLOURS = {
   cone: "#ff7a1a",
   coneStripe: "#ffffff",
   car: "#e8433f",
+  siren: "#ff4d4d", // a lit heat light
+  sirenPart: "#b8862f", // how far the next heat light has filled
   carWindow: "#bfe9ff",
   skid: "#1b1d2b",
   smoke: "#ffffff",
@@ -144,4 +146,23 @@ export const COLOURS = {
   flame: "#ff8a1f",
   flameCore: "#fff0a0",
   shadow: "#0003",
+};
+
+// TWEAK ME: heat, the trouble you are in. Three siren lights: heat 1 lights one, 3 lights them all.
+export const HEAT = {
+  // how much heat smashing each kind of thing adds
+  weights: {
+    cone: 0.03,
+    bush: 0.06,
+    sign: 0.07,
+    chevron: 0.07,
+    fence: 0.11,
+    light: 0.12,
+    barrier: 0.16,
+    tree: 0.16,
+  } as Record<string, number>,
+  burst: 0.8, // the most heat one sudden accident can add (keep it under 1)
+  climb: 0.12, // after that, the most heat that can be added each second
+  calmSeconds: 4, // seconds without a smash before heat starts to fade
+  fade: 0.12, // heat lost each second once it is fading
 };
