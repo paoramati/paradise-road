@@ -74,7 +74,7 @@ export const TUNING = {
 // TWEAK ME: the sounds. Volumes are 0 (off) to 1.
 export const SOUND = {
   masterVolume: 0.6, // overall loudness of every sound
-  engineVolume: 0.055, // how loud the engine is flat-out
+  engineVolume: 0.045, // how loud the engine is flat-out
   driftVolume: 0.22, // how loud the tyre hiss is at a full-on drift
   boostVolume: 0.25, // how loud the boost whoosh is at full power
   crashVolume: 0.9, // how loud the loudest crash is
