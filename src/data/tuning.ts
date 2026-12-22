@@ -47,6 +47,9 @@ export const TUNING = {
   smashFence: 0.05, // share of speed a smashed fence costs
   smashBarrier: 0.18, // share of speed smashing through a barrier segment costs (it is sturdier than a fence)
   smashSign: 0.03, // share of speed a smashed sign or traffic light costs
+  treeBreakSpeed: 36, // metres per second a tree needs to be hit at to explode instead of bouncing the car
+  treeBreakDriftShare: 0.6, // while drifting, a tree breaks at this share of treeBreakSpeed instead (lower = easier)
+  smashTree: 0.14, // share of speed a smashed tree costs (bigger than a fence; it is a whole tree)
   smashPieces: 500, // the most broken pieces kept on the ground (the oldest vanish first)
   lookAhead: 0.5, // how far ahead the camera looks: 0 keeps the car in the middle, 1 puts it at the edge
   cameraSmooth: 3, // how quickly the camera swings round when you turn

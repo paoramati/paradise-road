@@ -211,13 +211,37 @@ test("a glancing hit slides along the wall and the car keeps going", () => {
   assert.ok(speedOf(car) > 30, "speed " + speedOf(car));
 });
 
-test("big trees bounce the car", () => {
-  const o = circle(1, "tree", 100, 0, 3);
-  const w = arena([o]);
-  const car = place(w, 0, 0, 0, 80);
-  run(w, 3, { throttle: 1, boost: true });
-  assert.ok(car.x < 100, o.kind + ": went through");
-  assert.ok(speedOf(car) < 20, o.kind);
+test("big trees bounce a slow car and break when hit fast enough", () => {
+  const hit = (speed) => {
+    const w = arena([circle(1, "tree", 30, 0, 3)]);
+    const car = place(w, 24, 0, 0, speed);
+    const events = [];
+    for (let i = 0; i < 60; i++) {
+      step(w, {});
+      events.push(...w.events.map((e) => e.type));
+    }
+    return { car, events, broken: w.smashed.has(1) };
+  };
+  const slow = hit(S.TUNING.treeBreakSpeed * 0.8);
+  assert.equal(slow.broken, false);
+  assert.ok(slow.car.x < 30, "went through");
+  assert.ok(slow.events.includes("crash"));
+  const fast = hit(S.TUNING.treeBreakSpeed * 1.2);
+  assert.ok(fast.broken);
+  assert.ok(fast.car.x > 34, "stopped by a broken tree");
+  assert.deepEqual(fast.events, ["smash"], "one smash and no crash");
+  assert.ok(speedOf(fast.car) < S.TUNING.treeBreakSpeed * 1.2, "breaking a tree costs speed");
+});
+
+test("a drifting car breaks a tree at a lower speed", () => {
+  const speed = S.TUNING.treeBreakSpeed * (1 + S.TUNING.treeBreakDriftShare) / 2;
+  const w = arena([circle(1, "tree", 30, 0, 3)]);
+  // Sliding sideways into it, with drift held.
+  const car = place(w, 22, 0, 0, speed);
+  car.heading = -0.7;
+  car.driftLevel = 1;
+  for (let i = 0; i < 30 && !w.smashed.has(1); i++) step(w, { throttle: 1, drift: true, steer: -1 });
+  assert.ok(w.smashed.has(1));
 });
 
 test("a barrier smashes rather than stopping the car", () => {
@@ -260,9 +284,9 @@ test("nothing solid can be passed through, at much higher speeds than the booste
   try {
     for (const top of [55, 150, 500, 2000]) {
       S.TUNING.topSpeed = top;
-      // The barrier is not in this list: it is meant to smash rather than stay solid at any speed.
+      // Barriers and trees are not in this list: they are meant to break when hit fast.
       for (const o of [
-        circle(1, "tree", 60, 0, 2.4),
+        circle(1, "island", 60, 0, 2.4),
         box(1, 60, 0, 3, 30),
       ]) {
         for (const angle of [0, 0.3, -0.5, 0.9]) {

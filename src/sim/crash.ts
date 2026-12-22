@@ -31,9 +31,18 @@ const smashCost = (kind: ObjectKind) =>
       ? TUNING.smashBush
       : kind === "barrier"
         ? TUNING.smashBarrier
-        : kind === "sign" || kind === "chevron" || kind === "light"
-          ? TUNING.smashSign
-          : TUNING.smashFence;
+        : kind === "tree"
+          ? TUNING.smashTree
+          : kind === "sign" || kind === "chevron" || kind === "light"
+            ? TUNING.smashSign
+            : TUNING.smashFence;
+
+/** A tree only breaks when hit hard enough; drifting into one makes that easier. */
+const breaksTree = (car: Car) => {
+  const speed = Math.hypot(car.vx, car.vy);
+  const need = car.drifting ? TUNING.treeBreakSpeed * TUNING.treeBreakDriftShare : TUNING.treeBreakSpeed;
+  return speed >= need;
+};
 
 const maxSpeed = () => TUNING.topSpeed * TUNING.boostTopSpeed;
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -117,7 +126,7 @@ function settle(
   return true;
 }
 
-/** Look at everything near: smash what is small, and return the deepest solid overlap. */
+/** Look at everything near: smash what is small (or a tree hit hard enough), and return the deepest solid overlap. */
 function deepest(
   world: World,
   car: Car,
@@ -129,7 +138,7 @@ function deepest(
     if (world.smashed.has(o.id)) continue;
     const c = contactWith(car, o.shape);
     if (!c) continue;
-    if (!o.solid) {
+    if (!o.solid || (o.kind === "tree" && breaksTree(car))) {
       smash(world, index, o, c);
       continue;
     }
