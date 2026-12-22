@@ -58,6 +58,7 @@ export const TUNING = {
   burnGlow: 2.5, // seconds a fresh burn keeps glowing and flaming
   burnFlame: 5.5, // how long the flames on a fresh burn are, in metres
   beachWidth: 16, // metres of sand along the shore
+  noticeSeconds: 4, // how long a message like "New best lap!" stays up
   masterVolume: 0.5, // overall loudness of every sound (0 to 1)
   engineIdlePitch: 55, // engine note at a standstill, in hertz
   engineRevRange: 260, // how much higher the engine note gets at top speed, in hertz
@@ -98,6 +99,7 @@ export const COLOURS = {
   road: "#4a4f5c",
   roadEdge: "#f2f2f2",
   laneLine: "#ffd23f",
+  startLine: "#15171f", // the dark squares of the start line; the others are white
   gravel: "#c9ad7f",
   gravelEdge: "#a98d62",
   gravelRut: "#b3966a",

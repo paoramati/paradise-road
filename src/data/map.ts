@@ -63,6 +63,11 @@ export const COAST = {
   points: 120,
 };
 
+// TWEAK ME: laps of Alpha Road. Where the start line is (an angle round the oval), how many
+// checkpoints there are (the start line is one), and how far off the road still counts, in metres.
+export const START_LINE = -2.6;
+export const CHECKPOINTS = { count: 12, verge: 8 };
+
 /** The four parts of the island. Anything not in a rectangle is countryside. */
 export interface RegionBox {
   name: "city" | "desert" | "snow";

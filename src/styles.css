@@ -19,6 +19,36 @@ h1 {
 .hud b {
   font-size: 40px;
 }
+.hud .lap {
+  display: flex;
+  gap: 14px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.hud .lap b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.notice {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  transform: translateX(-50%);
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: #000a;
+  font-size: clamp(16px, 4.5vmin, 26px);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.notice:empty {
+  display: none;
+}
+.notice.best {
+  background: #ffd23f;
+  color: #1b1f3b;
+}
 .boost {
   display: flex;
   align-items: center;
@@ -235,6 +265,13 @@ body.touch-on .hud {
 }
 body.touch-on .hud b {
   font-size: 30px;
+}
+body.touch-on .hud .lap {
+  justify-content: center;
+  font-size: 12px;
+}
+body.touch-on .hud .lap b {
+  font-size: 14px;
 }
 body.touch-on .boost {
   justify-content: center;

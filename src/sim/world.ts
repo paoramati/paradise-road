@@ -3,6 +3,7 @@ import { START } from "../data/map";
 import type { Controls, World } from "../types";
 import { createCar, stepCar } from "./car";
 import { crashStep } from "./crash";
+import { lapStep } from "./laps";
 import { createMap } from "./map";
 
 /** The simulation always moves in steps this long, whatever the frame rate. */
@@ -32,6 +33,7 @@ export function advance(world: World, controls: Controls[], dt: number) {
       const from = { x: car.x, y: car.y, heading: car.heading };
       stepCar(car, controls[i], world.map, FIXED_STEP);
       crashStep(world, i, from, FIXED_STEP);
+      lapStep(world, i, from);
     });
   }
 }
