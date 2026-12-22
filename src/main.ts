@@ -2,7 +2,7 @@ import "./styles.css";
 import { createSound } from "./audio/sound";
 import { updateCamera } from "./camera/camera";
 import { $, cv, cx, H, W } from "./core/canvas";
-import { currentView, game, pauseGame, resumeGame, startGame } from "./game";
+import { currentView, game, pauseGame, resumeGame, startGame, toggleCops } from "./game";
 import { TUNING } from "./data/tuning";
 import type { Action } from "./input/gamepad";
 import type { Controls } from "./types";
@@ -24,6 +24,7 @@ function act(action: Action, held?: Controls) {
   const wasPlaying = game.playing;
   if (action === "view") {
     if (game.playing) game.viewPresses++;
+    else toggleCops(); // on the title screen the view button works the cops switch
   } else if (action === "interrupt") {
     if (game.playing) pauseGame();
   } else if (game.playing) {

@@ -176,6 +176,7 @@ export interface World {
   cars: Car[]; // one set of controls per car, same order
   /** The island. Shared by every world and never changed. */
   map: GameMap;
+  heat: boolean; // false when cops are turned off: nothing earns heat
   random: Random; // seeded, for anything left to chance
   /** What each cop is up to, by car index. */
   minds: Map<number, CopMind>;

@@ -1,6 +1,6 @@
 // What is happening right now: the world, a camera per player, and whether we are playing.
 import { createCamera } from "./camera/camera";
-import { loadBestLap } from "./core/save";
+import { loadBestLap, loadCops, saveCops } from "./core/save";
 import { createSkids, type Skids } from "./render/skids";
 import { createSmashes, type Smashes } from "./render/smashes";
 import { createWorld } from "./sim/world";
@@ -16,20 +16,30 @@ export interface Game {
   skids: Skids; // marks on the ground (a picture only, never read by the simulation)
   smashes: Smashes; // broken pieces on the ground (a picture only, never read by the simulation)
   bestLap: number | null; // seconds; kept between visits
+  cops: boolean; // the switch on the title screen; kept between visits
   notice: Notice | null; // the message on screen, if any
 }
 
-function fresh(): Pick<Game, "world" | "cameras" | "skids" | "smashes" | "notice"> {
-  const world = createWorld({ cops: true });
+function fresh(cops: boolean): Pick<Game, "world" | "cameras" | "skids" | "smashes" | "notice"> {
+  const world = createWorld({ cops, heat: cops });
   // A camera for each player. Players come first in the car list, so camera i follows car i.
   const cameras = world.cars.filter((c) => c.role === "player").map((_, i) => createCamera(world, i));
   return { world, cameras, skids: createSkids(), smashes: createSmashes(), notice: null };
 }
 
-export const game: Game = { started: false, playing: false, viewPresses: 0, bestLap: loadBestLap(), ...fresh() };
+const cops = loadCops();
+export const game: Game = { started: false, playing: false, viewPresses: 0, bestLap: loadBestLap(), cops, ...fresh(cops) };
 
 export function startGame() {
-  Object.assign(game, fresh(), { started: true, playing: true, viewPresses: 0 });
+  Object.assign(game, fresh(game.cops), { started: true, playing: true, viewPresses: 0 });
+}
+
+/** Turn cops on or off. Only before the first Play; the world behind the title screen changes to match. */
+export function toggleCops() {
+  if (game.started) return;
+  game.cops = !game.cops;
+  saveCops(game.cops);
+  Object.assign(game, fresh(game.cops));
 }
 
 export function pauseGame() {

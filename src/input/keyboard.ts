@@ -37,6 +37,12 @@ export function createKeyboard(): InputDevice {
   let used = 0;
   let actions: Action[] = [];
   const set = (e: KeyboardEvent, down: boolean) => {
+    // On the title or pause screen, Enter and Space press whichever button has the focus.
+    // Space presses on the way up, so neither direction may be cancelled.
+    if ((e.code === "Enter" || e.code === "Space") && (e.target as Element).closest?.("#msg:not([hidden]) button")) {
+      if (!down) held.delete(KEYS[e.code]);
+      return;
+    }
     const once = ONE_OFF[e.code];
     if (once && down && !e.repeat) {
       actions.push(once);

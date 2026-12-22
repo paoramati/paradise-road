@@ -1,7 +1,7 @@
 // The numbers over the game, and the title and pause screen.
 import { $ } from "../core/canvas";
 import { COLOURS } from "../data/tuning";
-import { currentView, game } from "../game";
+import { currentView, game, toggleCops } from "../game";
 import { heatLevel } from "../sim/heat";
 import { lapTime } from "./laps";
 
@@ -11,6 +11,11 @@ export function listenForMenu(onPlay: () => void) {
   $("play").addEventListener("click", () => {
     $("play").blur();
     onPlay();
+  });
+  $("cops").addEventListener("click", (e) => {
+    // A mouse or finger lets go of it, so that Enter starts the game. A keyboard stays put.
+    if (e.detail > 0) $("cops").blur();
+    toggleCops();
   });
 }
 
@@ -27,6 +32,7 @@ export function ui() {
   boost.classList.toggle("full", !car.boosting && meter >= 0.99);
   const level = heatLevel(car);
   const heat = $("heat");
+  heat.hidden = !game.world.heat;
   heat.dataset.level = String(level);
   heat.setAttribute("aria-valuenow", String(level));
   heat.setAttribute("aria-valuetext", `${level} of 3`);
@@ -50,4 +56,8 @@ export function ui() {
   $("msg").classList.toggle("paused", paused);
   $("title").textContent = paused ? "Paused" : "Paradise Road";
   $("play").textContent = paused ? "Resume" : "Play";
+  $("cops").hidden = game.started;
+  $("cops").setAttribute("aria-pressed", String(game.cops));
+  const cops = game.cops ? "Cops: on" : "Cops: off";
+  if ($("cops").textContent !== cops) $("cops").textContent = cops;
 }

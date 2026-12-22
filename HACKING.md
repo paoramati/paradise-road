@@ -24,7 +24,7 @@ Search `src/` for `TWEAK ME` (how it drives and looks is in `src/data/tuning.ts`
 | `src/render/`    | drawing. `topdown.ts` draws the world; `ground.ts`, `roads.ts`, `markings.ts` (the paint), `scenery.ts`, `furniture.ts`, `car.ts` and `minimap.ts` help |
 | `src/ui/`        | the speed and lap readouts, messages, and the title screen           |
 | `src/audio/`     | sounds made with code: `recipes.ts` (crashes, smashes, jingles), `engine.ts` and `loops.ts` (drift, boost), `mix.ts`, `sound.ts` |
-| `src/core/`      | canvas setup, and saving the best lap (`save.ts`)                    |
+| `src/core/`      | canvas setup, and saving the best lap and the cops switch (`save.ts`)                    |
 | `src/types.ts`   | what things in the game look like                                    |
 | `src/game.ts`    | what is happening right now                                          |
 
@@ -37,7 +37,7 @@ each with a bend radius, plus a width that can change along it (`stretches`). Ro
 car parks, signs and lights are lists in the same file. `src/sim/map.ts` builds it,
 and `map.objectsIn(x0, y0, x1, y1)` finds the buildings, trees and so on in an area.
 Laps live in `src/sim/laps.ts` (the start line, checkpoints and which laps count); the best one is saved by `src/core/save.ts`.
-Heat (the three siren lights) lives in `src/sim/heat.ts`; its numbers are `HEAT` in `tuning.ts`.
+Heat (the three siren lights) lives in `src/sim/heat.ts`; its numbers are `HEAT` in `tuning.ts`. The title screen can turn cops off (`toggleCops` in `game.ts`): no patrols and no heat.
 Crashes live in `src/sim/crash.ts` (bounces, smashes, the sea). `advance` leaves what happened in `world.events`; smashed props are in `world.smashed`.
 
 ## Checks

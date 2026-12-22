@@ -59,6 +59,9 @@ h1 {
   display: flex;
   gap: 4px;
 }
+.heat[hidden] {
+  display: none;
+}
 .heat i {
   width: 11px;
   height: 14px;
@@ -194,6 +197,18 @@ button {
 }
 .msg.paused .resume-hint {
   display: block;
+}
+/* The cops switch is quieter than Play */
+.msg #cops {
+  margin-top: 10px;
+  padding: 4px 18px;
+  font-size: 16px;
+  border: 2px solid #fff8;
+  background: none;
+  color: #fff;
+}
+.msg.paused .title-only {
+  display: none;
 }
 
 /* On-screen touch buttons: only while touch is the device in use */

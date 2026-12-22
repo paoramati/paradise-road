@@ -13,13 +13,14 @@ import { seeded } from "./rng";
 /** The simulation always moves in steps this long, whatever the frame rate. */
 export const FIXED_STEP = 1 / 60;
 
-/** A new world: the island, with one car on a city street, and patrols if you ask for them. */
-export function createWorld({ cops = false } = {}): World {
+/** A new world: the island, with one car on a city street, patrols if you ask for them, and heat unless you say not. */
+export function createWorld({ cops = false, heat = true } = {}): World {
   const world: World = {
     time: 0,
     leftover: 0,
     cars: [createCar(START.x, START.y, START.heading)],
     map: createMap(),
+    heat,
     smashed: new Set(),
     events: [],
     random: seeded(COPS.seed),
@@ -45,7 +46,7 @@ export function advance(world: World, controls: Controls[], dt: number) {
       const first = world.events.length;
       crashStep(world, i, from, FIXED_STEP);
       if (car.role !== "player") return; // heat and laps are only for people
-      heatStep(world, i, first, FIXED_STEP);
+      if (world.heat) heatStep(world, i, first, FIXED_STEP);
       lapStep(world, i, from);
     });
   }
