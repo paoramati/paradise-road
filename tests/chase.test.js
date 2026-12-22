@@ -192,3 +192,10 @@ test("endChase calls it all off", () => {
   assert.equal(s.player.heat, 0);
   assert.deepEqual(S.chasers(s.w, 0), []);
 });
+
+test("with cops off there is no chase", () => {
+  const w = S.createWorld({ cops: false, heat: false });
+  w.cars[0].heat = 1.2;
+  for (let i = 0; i < 60; i++) S.advance(w, [S.noControls()], S.FIXED_STEP);
+  assert.equal(w.cars[0].chase.state, "clear");
+});

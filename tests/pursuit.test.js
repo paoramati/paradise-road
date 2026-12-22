@@ -144,3 +144,15 @@ test("near you and in sight it drives at you, and bumps you only gently", () => 
   assert.ok(gap(cop, player) < 15, "lost touch: " + gap(cop, player));
   assert.ok(hardest < 0.25, "too hard: " + hardest);
 });
+
+test("a chase comes out the same at any frame rate", () => {
+  const go = (fps) => {
+    const w = S.createWorld({ cops: true });
+    w.cars[0].heat = 1.2;
+    while (w.time < 40 - 1e-9) S.advance(w, [{ ...S.noControls(), throttle: 0.4 }], 1 / fps);
+    return [w.cars[0].chase.state, ...w.cars.map((c) => [c.x, c.y, c.heading])];
+  };
+  const at60 = go(60);
+  assert.deepEqual(go(30), at60);
+  assert.deepEqual(go(144), at60);
+});

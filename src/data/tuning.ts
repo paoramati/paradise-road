@@ -105,6 +105,8 @@ export const CHASE = {
   stopped: 6, // slower than this (metres per second) and it pulls up beside you instead
   beside: 3.6, // how far to the side of you it pulls up
   searchRadius: 180, // how big the search circle starts
+  arrowRange: 200, // an arrow points to a chasing cop out of view but nearer than this
+  arrowSize: 18, // how big that arrow is drawn, in pixels of the picture
 };
 
 // TWEAK ME: cars hitting cars.
@@ -211,6 +213,7 @@ export const COLOURS = {
   carWindow: "#bfe9ff",
   cop: "#2557d6", // cop cars: the body
   copTrim: "#f4f7ff", // and their doors and roof
+  searchCircle: "#2557d655", // on the minimap, where they are looking for you
   copLight: "#6fe0ff", // the flashing roof light swaps between this and copTrim
   skid: "#1b1d2b",
   smoke: "#ffffff",

@@ -91,7 +91,18 @@ h1 {
   border-color: #fff;
   background: radial-gradient(circle at 50% 35%, #fff 0 2px, var(--siren) 4px);
   box-shadow: 0 0 9px 2px var(--siren);
+}
+/* They flash, slowly, only while you are being chased */
+.heat.chased i.lit {
   animation: siren 2s ease-in-out infinite;
+}
+.chase {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.chase:empty {
+  display: none;
 }
 @keyframes siren {
   50% {
@@ -99,7 +110,7 @@ h1 {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .heat i.lit {
+  .heat.chased i.lit {
     animation: none;
   }
 }
@@ -392,6 +403,21 @@ body.touch-on .meters {
   body.touch-on .notice {
     padding: 4px 10px;
     font-size: 13px;
+  }
+}
+body.touch-on .chase {
+  font-size: 12px;
+}
+/* Sideways there is no room beside the lights before the map: the words go under them */
+@media (orientation: landscape) {
+  body.touch-on .meters {
+    position: relative;
+  }
+  body.touch-on .chase {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
   }
 }
 body.touch-on .boost {
