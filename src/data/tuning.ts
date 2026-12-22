@@ -74,14 +74,14 @@ export const TUNING = {
 // TWEAK ME: the sounds. Volumes are 0 (off) to 1.
 export const SOUND = {
   masterVolume: 0.6, // overall loudness of every sound
-  engineVolume: 0.045, // how loud the engine is flat-out
+  engineVolume: 0.055, // how loud the engine is flat-out
   driftVolume: 0.22, // how loud the tyre hiss is at a full-on drift
   boostVolume: 0.25, // how loud the boost whoosh is at full power
   crashVolume: 0.9, // how loud the loudest crash is
   smashVolume: 0.8, // how loud the loudest smash is
   jingleVolume: 0.35, // how loud the lap jingles are
-  engineIdlePitch: 62, // engine note at a standstill, in hertz
-  engineRevRange: 110, // how far the note climbs as the revs rise, in hertz
+  engineIdlePitch: 80, // engine note at a standstill, in hertz
+  engineRevRange: 130, // how far the note climbs as the revs rise, in hertz
   engineGears: 4, // how many times the revs climb and drop on the way to top speed
   engineBrightness: 700, // how much treble the engine has, in hertz (lower = softer and more muffled)
   glide: 0.06, // seconds a sound takes to slide to a new pitch or volume
