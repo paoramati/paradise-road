@@ -154,6 +154,55 @@ function boxContact(
   };
 }
 
+/**
+ * Overlap between two cars' bodies, or null; the push (nx, ny) is on `a`. A rounded box is an inner
+ * box grown by the corner radius, so two overlap when the inner boxes are within two radii.
+ */
+export function carContact(a: Pose, b: Pose): Contact | null {
+  if (Math.hypot(a.x - b.x, a.y - b.y) > 2 * Math.hypot(HL, HW)) return null;
+  const boxes = [a, b].map((p) => ({ ...p, c: Math.cos(p.heading), s: Math.sin(p.heading) }));
+  const ix = HL - R;
+  const iy = HW - R;
+
+  // Are the inner boxes into each other? Look for the way they overlap least.
+  let least = Infinity;
+  let ax = 0;
+  let ay = 0;
+  for (const p of boxes)
+    for (const [x, y] of [[p.c, p.s], [-p.s, p.c]]) {
+      const [ra, rb] = boxes.map((q) => ix * Math.abs(x * q.c + y * q.s) + iy * Math.abs(y * q.c - x * q.s));
+      const between = (a.x - b.x) * x + (a.y - b.y) * y;
+      const over = ra + rb - Math.abs(between);
+      if (over < least) [least, ax, ay] = [over, between < 0 ? -x : x, between < 0 ? -y : y];
+    }
+  if (least > 0)
+    return { depth: least + 2 * R, nx: ax, ny: ay, px: (a.x + b.x) / 2, py: (a.y + b.y) / 2 };
+
+  // Apart: the nearest points are at a corner of one of them.
+  const near: { d: number; nx: number; ny: number; px: number; py: number }[] = [];
+  boxes.forEach((p, k) => {
+    const q = boxes[1 - k];
+    for (const sx of [-ix, ix])
+      for (const sy of [-iy, iy]) {
+        const x = p.x + sx * p.c - sy * p.s;
+        const y = p.y + sx * p.s + sy * p.c;
+        const lx = Math.max(-ix, Math.min(ix, (x - q.x) * q.c + (y - q.y) * q.s));
+        const ly = Math.max(-iy, Math.min(iy, (y - q.y) * q.c - (x - q.x) * q.s));
+        const qx = q.x + lx * q.c - ly * q.s;
+        const qy = q.y + lx * q.s + ly * q.c;
+        const d = Math.hypot(x - qx, y - qy);
+        const way = (k === 0 ? 1 : -1) / (d || 1);
+        near.push({ d, nx: (x - qx) * way, ny: (y - qy) * way, px: (x + qx) / 2, py: (y + qy) / 2 });
+      }
+  });
+  const best = near.reduce((m, n) => (n.d < m.d ? n : m));
+  if (best.d >= 2 * R) return null;
+  // Side against side, several corners are as near: the hit is in the middle of them.
+  const ties = near.filter((n) => n.d < best.d + 0.05);
+  const mean = (key: "px" | "py") => ties.reduce((sum, n) => sum + n[key], 0) / ties.length;
+  return { depth: 2 * R - best.d, nx: best.nx, ny: best.ny, px: mean("px"), py: mean("py") };
+}
+
 /** Points round the edge of the car's body, in its own frame, for finding out if it is in the sea. */
 const EDGE: [number, number][] = (() => {
   const pts: [number, number][] = [];

@@ -18,6 +18,7 @@ export interface Car {
   away: boolean; // not in play: not moved, drawn, seen or heard. Its place in the list is used again
   colour: string;
   pace: number; // its top speed, compared with TUNING.topSpeed
+  spin: number; // radians a second it is spinning after being hit (0 normally)
   x: number;
   y: number;
   heading: number; // radians
@@ -164,6 +165,20 @@ export type SimEvent =
       dy: number;
     }
   | {
+      type: "bump"; // two cars hit each other
+      car: number;
+      other: number; // the other car
+      strength: number; // 0 to 1: how fast they closed
+      x: number; // where they touched
+      y: number;
+    }
+  | {
+      type: "splash"; // a cop went into the sea, and is now away
+      car: number;
+      x: number; // where it left the shore
+      y: number;
+    }
+  | {
       type: "lap"; // crossed the start line, or missed a checkpoint
       car: number;
       what: "start" | "finish" | "void";
@@ -179,6 +194,10 @@ export interface World {
   random: Random; // seeded, for anything left to chance
   /** What each cop is up to, by car index. */
   minds: Map<number, CopMind>;
+  /** When two cars last touched, by pair, so one hit is reported once. */
+  touching: Map<string, number>;
+  /** World times at which a fresh patrol is due, to replace a dunked one. */
+  due: number[];
   /** Ids of the props smashed in this world. A fresh world has none. */
   smashed: Set<number>;
   /** What happened during the last `advance` call (replaced at the start of each call). */

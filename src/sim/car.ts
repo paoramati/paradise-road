@@ -1,9 +1,9 @@
 // How one car handles. Arcade: quick, forgiving, no surprises.
-import { COLOURS, HEAT, TUNING } from "../data/tuning";
+import { BUMP, COLOURS, HEAT, TUNING } from "../data/tuning";
 import type { Car, Controls, GameMap } from "../types";
 
 export function createCar(x: number, y: number, heading: number): Car {
-  return { role: "player", away: false, colour: COLOURS.car, pace: 1, x, y, heading, vx: 0, vy: 0, boostMeter: 0.5, boostLevel: 0, drifting: false, driftLevel: 0, boosting: false, boostLocked: false, lap: null, heat: 0, heatRoom: HEAT.burst, heatQuiet: 0 };
+  return { role: "player", away: false, colour: COLOURS.car, pace: 1, spin: 0, x, y, heading, vx: 0, vy: 0, boostMeter: 0.5, boostLevel: 0, drifting: false, driftLevel: 0, boosting: false, boostLocked: false, lap: null, heat: 0, heatRoom: HEAT.burst, heatQuiet: 0 };
 }
 
 export function stepCar(car: Car, c: Controls, map: GameMap, dt: number) {
@@ -51,13 +51,21 @@ export function stepCar(car: Car, c: Controls, map: GameMap, dt: number) {
     bite *
     (1 - TUNING.turnLossAtSpeed * speedShare);
   car.heading += turn * Math.sign(vf) * dt;
+  // Knocked into a spin: it turns by itself and the tyres let go, until it dies away.
+  const knocked = Math.min(1, Math.abs(car.spin) / 2);
+  if (car.spin !== 0) {
+    car.heading += car.spin * dt;
+    const caught = c.steer * car.spin < 0 ? BUMP.spinCatch * Math.abs(c.steer) : 0;
+    const left = Math.abs(car.spin) * Math.exp(-BUMP.spinDie * dt) - (BUMP.spinDrag + caught) * dt;
+    car.spin = left > 0 ? Math.sign(car.spin) * left : 0;
+  }
   fx = Math.cos(car.heading);
   fy = Math.sin(car.heading);
 
   // The car keeps its velocity; turning makes it slide until the tyres grip.
   vf = car.vx * fx + car.vy * fy;
   let vl = -car.vx * fy + car.vy * fx;
-  const grip = (TUNING.grip + (TUNING.driftGrip - TUNING.grip) * loose) * hold;
+  const grip = (TUNING.grip + (TUNING.driftGrip - TUNING.grip) * loose) * hold * (1 - BUMP.spinSlide * knocked);
   // A real drift is moving and sliding: it earns meter, in proportion to the slide.
   const sliding = Math.abs(vl);
   car.drifting = driftOn > 0 && sliding >= TUNING.driftMinSlide;

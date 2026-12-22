@@ -55,9 +55,10 @@ function drawRoofLight(cx: CanvasRenderingContext2D, time: number) {
   for (const [side, share] of [[-0.8, swap], [0, 1 - swap]]) {
     cx.fillStyle = COLOURS.copTrim;
     cx.fillRect(-0.95, side, 0.55, 0.8);
-    cx.globalAlpha = share;
+    const whole = cx.globalAlpha; // the car may be fading away
+    cx.globalAlpha = whole * share;
     cx.fillStyle = COLOURS.copLight;
     cx.fillRect(-0.95, side, 0.55, 0.8);
-    cx.globalAlpha = 1;
+    cx.globalAlpha = whole;
   }
 }
