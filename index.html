@@ -17,9 +17,14 @@
           <span>Best <b id="best">-</b></span>
         </div>
         <div class="speed"><b id="speed">0</b> km/h</div>
-        <div class="boost" id="boost" role="meter" aria-label="Boost" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <span class="boost-label">Boost</span>
-          <span class="boost-bar"><i id="boostfill"></i></span>
+        <div class="meters">
+          <div class="boost" id="boost" role="meter" aria-label="Boost" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span class="boost-label">Boost</span>
+            <span class="boost-bar"><i id="boostfill"></i></span>
+          </div>
+          <div class="heat" id="heat" role="meter" aria-label="Heat" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" data-level="0">
+            <i></i><i></i><i></i>
+          </div>
         </div>
       </div>
       <div id="notice" class="notice" role="status"></div>

@@ -7,15 +7,16 @@ async function loadSim() {
     server: { middlewareMode: true },
     logLevel: "silent",
   });
-  const [world, tuning, controls, map, data, geometry] = await Promise.all([
+  const [world, tuning, controls, map, data, geometry, heat] = await Promise.all([
     server.ssrLoadModule("/src/sim/world.ts"),
     server.ssrLoadModule("/src/data/tuning.ts"),
     server.ssrLoadModule("/src/sim/controls.ts"),
     server.ssrLoadModule("/src/sim/map.ts"),
     server.ssrLoadModule("/src/data/map.ts"),
     server.ssrLoadModule("/src/sim/geometry.ts"),
+    server.ssrLoadModule("/src/sim/heat.ts"),
   ]);
-  return { ...world, ...tuning, ...controls, ...map, ...data, ...geometry };
+  return { ...world, ...tuning, ...controls, ...map, ...data, ...geometry, ...heat };
 }
 async function loadInput() {
   await loadSim();

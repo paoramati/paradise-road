@@ -6,7 +6,7 @@ const { chromium } = require("playwright");
 let server, browser, url;
 before(async () => {
   const { createServer } = await import("vite");
-  server = await createServer({ server: { port: 5291 }, logLevel: "silent" });
+  server = await createServer({ server: { port: 5297 }, logLevel: "silent" });
   await server.listen();
   url = server.resolvedUrls.local[0];
   browser = await chromium.launch({ channel: process.env.CI ? "chrome" : undefined });

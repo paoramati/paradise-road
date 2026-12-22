@@ -5,6 +5,7 @@ import type { Controls, World } from "../types";
 import { createCar, stepCar } from "./car";
 import { copControls, startPatrols } from "./cops";
 import { crashStep } from "./crash";
+import { heatStep } from "./heat";
 import { lapStep } from "./laps";
 import { createMap } from "./map";
 import { seeded } from "./rng";
@@ -41,8 +42,11 @@ export function advance(world: World, controls: Controls[], dt: number) {
       if (!input) return;
       const from = { x: car.x, y: car.y, heading: car.heading };
       stepCar(car, input, world.map, FIXED_STEP);
+      const first = world.events.length;
       crashStep(world, i, from, FIXED_STEP);
-      if (car.role === "player") lapStep(world, i, from);
+      if (car.role !== "player") return; // heat and laps are only for people
+      heatStep(world, i, first, FIXED_STEP);
+      lapStep(world, i, from);
     });
   }
 }
