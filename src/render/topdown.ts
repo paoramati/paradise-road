@@ -7,6 +7,7 @@ import { drawRoads } from "./roads";
 import { drawScenery } from "./scenery";
 import { drawSkids, type Skids } from "./skids";
 import { drawSmashes, type Smashes } from "./smashes";
+import { drawSplashes, type Splash } from "./splashes";
 
 export interface View {
   cx: CanvasRenderingContext2D;
@@ -16,6 +17,7 @@ export interface View {
   height: number;
   skids?: Skids; // marks left on the ground (a picture only)
   smashes?: Smashes; // broken pieces lying on the ground (a picture only)
+  splashes?: Splash[]; // cops in the sea (a picture only)
 }
 
 export function renderTopDown(v: View) {
@@ -26,5 +28,6 @@ export function renderTopDown(v: View) {
   drawSmashes(v);
   drawScenery(v, "ground");
   for (const car of v.world.cars) if (!car.away) drawCar(v, car);
+  drawSplashes(v);
   drawScenery(v, "canopy");
 }

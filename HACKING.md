@@ -18,10 +18,10 @@ Search `src/` for `TWEAK ME` (how it drives and looks is in `src/data/tuning.ts`
 | Folder           | What is in it                                                        |
 | ---------------- | -------------------------------------------------------------------- |
 | `src/data/`      | numbers, colours and the map (`tuning.ts`, `map.ts`)                 |
-| `src/sim/`       | how the game plays. Runs with no browser. `world.ts` moves everything on; `car.ts` is the handling; `roadnet.ts` knows how the roads join, and finds lanes and routes; `cops.ts` drives the cop cars; `map.ts` builds the island with `roads.ts`, `path.ts` (bends and widths), `scenery.ts`, `furniture.ts` (signs, lights, roundabout middles), `rng.ts` (the fixed seed), `grid.ts` (what is near here) and `geometry.ts` |
+| `src/sim/`       | how the game plays. Runs with no browser. `world.ts` moves everything on; `car.ts` is the handling; `roadnet.ts` knows how the roads join, and finds lanes and routes; `cops.ts` drives the cop cars; `bump.ts` is cars hitting cars; `map.ts` builds the island with `roads.ts`, `path.ts` (bends and widths), `scenery.ts`, `furniture.ts` (signs, lights, roundabout middles), `rng.ts` (the fixed seed), `grid.ts` (what is near here) and `geometry.ts` |
 | `src/camera/`    | a camera follows one car, only reads the world, and glides between the close and far zoom |
 | `src/input/`     | keyboard, Xbox controller and touch, all making the same controls   |
-| `src/render/`    | drawing. `topdown.ts` draws the world; `ground.ts`, `roads.ts`, `markings.ts` (the paint), `scenery.ts`, `furniture.ts`, `car.ts` and `minimap.ts` help |
+| `src/render/`    | drawing. `topdown.ts` draws the world; `ground.ts`, `roads.ts`, `markings.ts` (the paint), `scenery.ts`, `furniture.ts`, `car.ts`, `splashes.ts` (cops in the sea) and `minimap.ts` help |
 | `src/ui/`        | the speed and lap readouts, messages, and the title screen           |
 | `src/audio/`     | sounds made with code: `recipes.ts` (crashes, smashes, jingles), `engine.ts` and `loops.ts` (drift, boost), `mix.ts`, `sound.ts` |
 | `src/core/`      | canvas setup, and saving the best lap and the cops switch (`save.ts`)                    |
@@ -39,6 +39,7 @@ and `map.objectsIn(x0, y0, x1, y1)` finds the buildings, trees and so on in an a
 Laps live in `src/sim/laps.ts` (the start line, checkpoints and which laps count); the best one is saved by `src/core/save.ts`. A lap started with no heat is protected from it while the car keeps to Alpha Road.
 Heat (the three siren lights) lives in `src/sim/heat.ts`; its numbers are `HEAT` in `tuning.ts`. The title screen can turn cops off (`toggleCops` in `game.ts`): no patrols and no heat.
 Crashes live in `src/sim/crash.ts` (bounces, smashes, the sea). `advance` leaves what happened in `world.events`; smashed props are in `world.smashed`.
+Car-on-car numbers are `BUMP` in `tuning.ts`, and cops in the sea `SEA`.
 
 ## Checks
 

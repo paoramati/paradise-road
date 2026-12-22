@@ -10,6 +10,7 @@ import { holdOff, listenForInput, pollInput, releaseInput, rumble } from "./inpu
 import { drawMinimap } from "./render/minimap";
 import { recordSkids } from "./render/skids";
 import { recordSmashes } from "./render/smashes";
+import { recordSplashes } from "./render/splashes";
 import { renderTopDown } from "./render/topdown";
 import { advance } from "./sim/world";
 import { listenForMenu, ui } from "./ui/hud";
@@ -56,6 +57,7 @@ function loop(now: number) {
     advance(game.world, [input.controls], dt);
     recordSkids(game.skids, game.world);
     recordSmashes(game.smashes, game.world);
+    recordSplashes(game.splashes, game.world);
     recordLaps(game);
     const zoomTarget = currentView() === "close" ? TUNING.closeZoom : TUNING.farZoom;
     game.cameras.forEach((cam) => updateCamera(cam, game.world, dt, { width: W, height: H }, zoomTarget));
@@ -64,7 +66,8 @@ function loop(now: number) {
     sound.update(car, input.controls.throttle);
     sound.play(game.world.events, { car: 0, x: car.x, y: car.y });
     for (const e of game.world.events) {
-      if (e.type === "crash" && game.world.cars[e.car].role === "player") // nobody else's bumps
+      const mine = (i: number) => game.world.cars[i].role === "player";
+      if ((e.type === "crash" && mine(e.car)) || (e.type === "bump" && (mine(e.car) || mine(e.other)))) // nobody else's
         rumble(
           e.strength,
           e.strength * TUNING.crashRumbleWeak,
@@ -83,6 +86,7 @@ function loop(now: number) {
     camera: game.cameras[0],
     skids: game.skids,
     smashes: game.smashes,
+    splashes: game.splashes,
     width: W,
     height: H,
   });

@@ -1,7 +1,7 @@
 // The cop cars. They are ordinary cars, driven here with the same controls a player has. On patrol
 // each one drives in its lane to a spot a good way off, then picks another. They take no notice of
 // anyone yet.
-import { COLOURS, COPS, TUNING } from "../data/tuning";
+import { COLOURS, COPS, SEA, TUNING } from "../data/tuning";
 import type { Car, Controls, CopMind, World } from "../types";
 import { createCar } from "./car";
 import { noControls } from "./controls";
@@ -39,6 +39,24 @@ export function startPatrols(world: World) {
   }
 }
 
+/** A cop has gone in the sea: it is out of play, and a fresh patrol is due later. */
+export function dunk(world: World, index: number) {
+  world.cars[index].away = true;
+  world.due.push(world.time + SEA.replaceAfter);
+}
+
+/** Send out any patrol that is due, on a road well away from every player (so out of view). */
+export function replaceCops(world: World) {
+  if (world.due.length === 0 || world.due[0] > world.time) return;
+  const spot = randomRoadSpot(world.map, world.random);
+  const clear = world.cars.every(
+    (c) => c.away || Math.hypot(spot.x - c.x, spot.y - c.y) >= (c.role === "player" ? COPS.startAway : 10),
+  );
+  if (!clear) return; // try another spot next step
+  addCop(world, spot, world.random.chance(0.5) ? 1 : -1);
+  world.due.shift();
+}
+
 /** Plan a way to somewhere new, setting off the way the car faces. */
 function newRoute(world: World, car: Car, mind: CopMind) {
   const from = nearestRoadSpot(world.map, car.x, car.y);
@@ -72,6 +90,14 @@ export function copControls(world: World, index: number, dt: number): Controls {
   const car = world.cars[index];
   const mind = world.minds.get(index)!;
   const c = noControls();
+
+  // Spun round: sit it out, then plan afresh from the way it ends up facing.
+  if (car.spin !== 0) {
+    mind.route = [];
+    mind.still = 0;
+    mind.reverse = 0;
+    return c;
+  }
 
   // Near the end of the route, or knocked far off it: plan another.
   const last = mind.route.length - 1;
