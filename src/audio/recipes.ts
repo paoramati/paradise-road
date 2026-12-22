@@ -30,11 +30,21 @@ const knockCrash: Recipe = (ctx, dest, strength, at) => {
   return 0.3;
 };
 
-const splash: Recipe = (ctx, dest, strength, at) => {
+export const SPLASH: Recipe = (ctx, dest, strength, at) => {
   const v = loud(strength);
   note(ctx, dest, { at, seconds: 0.2, from: 220 * wobble(), to: 80, peak: v * 0.6 });
   puff(ctx, dest, { at, seconds: 0.5, from: 1400 * wobble(), to: 350, peak: v });
   return 0.5;
+};
+
+/** Car on car: a rubbery "boing" over a little crunch. */
+export const BUMP_BONK: Recipe = (ctx, dest, strength, at) => {
+  const v = loud(strength);
+  const p = 190 * wobble() * (1.2 - 0.4 * strength);
+  note(ctx, dest, { at, seconds: 0.08, from: p, to: p * 0.6, peak: v * 0.8 });
+  note(ctx, dest, { at: at + 0.04, seconds: 0.24, from: p * 0.8, to: p * 2, peak: v * 0.5, type: "triangle" });
+  puff(ctx, dest, { at, seconds: 0.07, from: 1800 * wobble(), to: 600, peak: v * (0.2 + 0.6 * strength) });
+  return 0.3;
 };
 
 const bonk: Recipe = (ctx, dest, strength, at) => {
@@ -88,7 +98,7 @@ export const CRASHES: Partial<Record<ObjectKind | "ocean", Recipe>> & { building
   island: knockCrash,
   tree: knockCrash,
   barrier: knockCrash,
-  ocean: splash,
+  ocean: SPLASH,
 };
 
 /** And when it breaks. Anything not listed clatters like a fence. */

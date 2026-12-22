@@ -68,7 +68,7 @@ export function lapStep(world: World, index: number, from: Vec, dt: number) {
     if (i === 0) {
       if (lap && way === lap.way && lap.passed === gates.length - 1) say("finish");
       else if (lap && lap.passed > 0) say("void");
-      car.lap = { way, passed: 0, startedAt: world.time, protected: car.heat === 0, offFor: 0 };
+      car.lap = { way, passed: 0, startedAt: world.time, protected: world.heat && car.heat === 0, offFor: 0 };
       say("start");
       return;
     }

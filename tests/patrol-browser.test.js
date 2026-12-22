@@ -86,7 +86,9 @@ test("a cop's crash does not rumble your controller, but yours does", async (t) 
       }
       return { crashed, rumbles: window.__rumbles };
     };
-    return { cop: await crash(game.world.cars[1]), player: await crash(game.world.cars[0]) };
+    const cop = await crash(game.world.cars[1]);
+    game.world.cars[1].away = true; // cars are solid: out of the way of yours
+    return { cop, player: await crash(game.world.cars[0]) };
   });
   assert.deepEqual(rumbles.cop, { crashed: true, rumbles: 0 });
   assert.ok(rumbles.player.crashed && rumbles.player.rumbles > 0, JSON.stringify(rumbles.player));

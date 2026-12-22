@@ -84,6 +84,32 @@ export const COPS = {
   seed: 4127, // the same number gives the same patrols
 };
 
+// TWEAK ME: cars hitting cars.
+export const BUMP = {
+  bounce: 0.3, // how much of the closing speed comes back (0 = they stick together, 1 = like marbles)
+  scrape: 0.15, // share of the sliding speed lost when two cars rub past each other
+  report: 2, // metres per second: hits softer than this make no noise
+  again: 0.3, // seconds two cars must have been apart before another hit counts as new
+  spinFrom: 14, // metres per second: hits at least this hard spin the slower car
+  spinPerSpeed: 0.08, // spin (radians a second) for each metre per second of a hard hit
+  spinOffCentre: 2, // how much more an off-centre hit spins (0 = no more than a square one)
+  maxSpin: 10, // radians a second, at most
+  boostFrom: 8, // metres per second: a boosting car hitting a cop this hard always spins it
+  boostSpin: 9, // and at least this fast (radians a second)
+  spinDie: 2.5, // how quickly spinning dies away (higher = sooner)
+  spinDrag: 1, // and it loses this many radians a second each second, so it does stop
+  spinCatch: 10, // the same again from steering against the spin
+  spinSlide: 0.85, // share of tyre grip lost while spinning hard (0 none, 1 ice)
+};
+
+// TWEAK ME: cops in the sea.
+export const SEA = {
+  splashSpeed: 10, // metres per second a cop must hit the shore at to go in
+  replaceAfter: 8, // seconds until a fresh patrol starts somewhere out of view
+  showSeconds: 4, // how long the splash and the grumbling are shown
+  grumble: "Hmph!", // what the cop says climbing out
+};
+
 // TWEAK ME: the sounds. Volumes are 0 (off) to 1.
 export const SOUND = {
   masterVolume: 0.6, // overall loudness of every sound
@@ -92,6 +118,8 @@ export const SOUND = {
   boostVolume: 0.25, // how loud the boost whoosh is at full power
   crashVolume: 0.9, // how loud the loudest crash is
   smashVolume: 0.8, // how loud the loudest smash is
+  bumpVolume: 0.8, // how loud the loudest car-on-car bump is
+  splashVolume: 0.9, // how loud a cop going in the sea is
   jingleVolume: 0.35, // how loud the lap jingles are
   engineIdlePitch: 80, // engine note at a standstill, in hertz
   engineRevRange: 130, // how far the note climbs as the revs rise, in hertz

@@ -1,7 +1,7 @@
 // What happens when a car meets the world: solid things push it out and cost speed, small
 // props smash, and the sea is a wall. Runs after every fixed step of driving. Nothing here
 // changes the map; smashed props are written down in `world.smashed`.
-import { TUNING } from "../data/tuning";
+import { SEA, TUNING } from "../data/tuning";
 import type { Car, MapObject, ObjectKind, SimEvent, World } from "../types";
 import {
   contactWith,
@@ -11,6 +11,7 @@ import {
   type Contact,
   type Pose,
 } from "./collide";
+import { dunk } from "./cops";
 
 /** The car moves in pieces no longer than this, so it cannot skip over anything thin. */
 const SWEEP = 0.8; // metres
@@ -90,6 +91,7 @@ export function crashStep(world: World, index: number, from: Pose, dt: number) {
         car.vy *= 0.5;
       }
     }
+    if (car.away) return; // gone in the sea
     if (clear) good = { x: car.x, y: car.y, heading: car.heading };
   }
 
@@ -122,8 +124,25 @@ function settle(
     car.y += hit.ny * (hit.depth + SKIN);
     const speed = bounce(car, hit);
     if (speed > 0) onHit(hit, speed);
+    // The shore is a wall, except to a cop going fast: in it goes.
+    if (hit.kind === "ocean" && car.role === "cop" && speed >= SEA.splashSpeed) {
+      world.events.push({ type: "splash", car: index, x: hit.px, y: hit.py });
+      dunk(world, index);
+      return true;
+    }
   }
   return true;
+}
+
+/** Another car pushes this one by (dx, dy): as far as walls and the sea let it, or not at all. */
+export function shove(world: World, index: number, dx: number, dy: number) {
+  const car = world.cars[index];
+  const good = { x: car.x, y: car.y };
+  const reach = Math.hypot(dx, dy) + 8;
+  const near = world.map.objectsIn(car.x - reach, car.y - reach, car.x + reach, car.y + reach);
+  car.x += dx;
+  car.y += dy;
+  if (!settle(world, index, near, () => {})) Object.assign(car, good);
 }
 
 /** Look at everything near: smash what is small (or a tree hit hard enough), and return the deepest solid overlap. */
