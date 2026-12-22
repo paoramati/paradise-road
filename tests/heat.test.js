@@ -90,9 +90,10 @@ test("heat climbs only so fast, so level 3 takes real effort", () => {
 });
 
 test("heat holds for a few seconds, then drains steadily to nothing", () => {
-  const w = spree(MIXED, 0.4);
+  const w = spree(MIXED.slice(0, 9), 0.4); // short of level 1: a chase would hold the heat
   const car = w.cars[0];
   const hot = car.heat;
+  assert.ok(hot > 0.5 && hot < 1, "heat " + hot);
   idle(w, 2);
   assert.equal(car.heat, hot);
   idle(w, 4);
