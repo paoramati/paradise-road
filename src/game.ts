@@ -1,4 +1,4 @@
-// What is happening right now: the world, a camera per car, and whether we are playing.
+// What is happening right now: the world, a camera per player, and whether we are playing.
 import { createCamera } from "./camera/camera";
 import { loadBestLap } from "./core/save";
 import { createSkids, type Skids } from "./render/skids";
@@ -12,7 +12,7 @@ export interface Game {
   playing: boolean; // true while the world is running (false on the title screen and when paused)
   viewPresses: number; // how many times the view button has been pressed (a later step switches views)
   world: World;
-  cameras: Camera[]; // one per car, same order
+  cameras: Camera[]; // one per player car, same order
   skids: Skids; // marks on the ground (a picture only, never read by the simulation)
   smashes: Smashes; // broken pieces on the ground (a picture only, never read by the simulation)
   bestLap: number | null; // seconds; kept between visits
@@ -20,8 +20,10 @@ export interface Game {
 }
 
 function fresh(): Pick<Game, "world" | "cameras" | "skids" | "smashes" | "notice"> {
-  const world = createWorld();
-  return { world, cameras: world.cars.map((_, i) => createCamera(world, i)), skids: createSkids(), smashes: createSmashes(), notice: null };
+  const world = createWorld({ cops: true });
+  // A camera for each player. Players come first in the car list, so camera i follows car i.
+  const cameras = world.cars.filter((c) => c.role === "player").map((_, i) => createCamera(world, i));
+  return { world, cameras, skids: createSkids(), smashes: createSmashes(), notice: null };
 }
 
 export const game: Game = { started: false, playing: false, viewPresses: 0, bestLap: loadBestLap(), ...fresh() };
