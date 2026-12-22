@@ -356,9 +356,27 @@ body.touch-on .meters {
   body.touch-on .hud .speed b {
     font-size: 22px;
   }
+  /* messages go on the left, between the top and bottom buttons and clear of the map and pedals */
+  body.touch-on .notice {
+    left: 8px;
+    top: max(30%, 68px);
+    transform: none;
+    max-width: calc(100% - 160px);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: normal;
+  }
+}
+/* Small phones held sideways: the shield alone (still read out by name), and smaller messages */
+@media (orientation: landscape) and (max-width: 640px) {
+  body.touch-on .hud .noheat {
+    font-size: 0;
+  }
   body.touch-on .notice {
     padding: 4px 10px;
-    font-size: 12px;
+    font-size: 13px;
   }
 }
 body.touch-on .boost {

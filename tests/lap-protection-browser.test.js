@@ -86,6 +86,8 @@ for (const [name, options] of [
 ])
   test(`the sign and its message stay clear of everything else (${name})`, async (t) => {
     const { page } = await open(t, options);
+    // Phones differ in how wide their letters are, so check with wide ones.
+    await page.addStyleTag({ content: 'body { font-family: Verdana, "DejaVu Sans", sans-serif; }' });
     await startLap(page);
     await page.evaluate(async () => {
       const { game } = await import("/src/game.ts");
