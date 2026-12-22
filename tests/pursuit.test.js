@@ -58,7 +58,7 @@ test("a far-off cop follows the roads to you, then pulls up alongside and holds"
   let off = 0;
   let steps = 0;
   assert.ok(
-    run(w, S.CHASE.answerSeconds, () => {
+    run(w, 45, () => {
       steps++;
       if (map.surfaceAt(cop.x, cop.y) === "grass") off++;
       return gap(cop, player) < 8 && speedOf(cop) < 1;

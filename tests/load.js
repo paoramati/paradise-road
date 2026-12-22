@@ -27,7 +27,7 @@ async function loadInput() {
   return { ...pad, ...tuning };
 }
 async function loadRoadnet() { return server.ssrLoadModule("/src/sim/roadnet.ts"); }
-async function loadChase() { return server.ssrLoadModule("/src/sim/chase.ts"); }
+module.exports = { loadInput, loadSim, loadCamera, loadGround, loadRender, loadSkids, loadSmashes, loadMarkings, loadRoadDrawing, loadFurniture, loadRoadnet, loadRng, loadLaps, loadChase, close };
 async function loadRng() { return server.ssrLoadModule("/src/sim/rng.ts"); }
 async function loadCamera() { return server.ssrLoadModule("/src/camera/camera.ts"); }
 async function loadGround() { return server.ssrLoadModule("/src/render/ground.ts"); }
@@ -38,4 +38,8 @@ async function loadMarkings() { return server.ssrLoadModule("/src/render/marking
 async function loadRoadDrawing() { return server.ssrLoadModule("/src/render/roads.ts"); }
 async function loadFurniture() { return server.ssrLoadModule("/src/sim/furniture.ts"); }
 const close = () => server?.close();
+<<<<<<< HEAD
 module.exports = { loadInput, loadSim, loadCamera, loadGround, loadRender, loadSkids, loadSmashes, loadMarkings, loadRoadDrawing, loadFurniture, loadRoadnet, loadRng, loadChase, close };
+=======
+module.exports = { loadInput, loadSim, loadCamera, loadGround, loadRender, loadSkids, loadSmashes, loadMarkings, loadRoadDrawing, loadFurniture, loadRoadnet, loadRng, loadLaps, close };
+>>>>>>> cop-chase
