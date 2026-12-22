@@ -223,6 +223,8 @@ export interface World {
 export interface CopMind {
   job: number | null; // the player car it is after, or null on patrol
   sees: boolean; // it could see that car when it last looked
+  plan: number; // seconds until it plans its way again
+  poke: Vec | null; // while searching, the place it is having a look at
   route: LanePoint[]; // where it is driving, point by point
   at: number; // the point of the route it has got to
   still: number; // seconds since it last got anywhere

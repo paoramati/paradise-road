@@ -73,6 +73,16 @@ test("a chase nobody reaches is dropped quietly", () => {
   );
 });
 
+test("a cop who is nearly there is waited for, but not for ever", () => {
+  const s = scene();
+  s.place(1, along(S.CHASE.nearlyThere - 100));
+  hot(s);
+  s.run(S.CHASE.answerSeconds + 2);
+  assert.equal(s.chase.state, "chased");
+  s.run(S.CHASE.answerSeconds);
+  assert.equal(s.chase.state, "clear");
+});
+
 test("once seen, a couple of seconds unseen starts the search, and longer gets you away", () => {
   const s = scene();
   hot(s);

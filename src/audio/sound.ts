@@ -2,7 +2,7 @@
 // `resume()` is called, which must happen from a button press so the browser allows sound.
 // The sounds themselves are in `recipes.ts` (one-offs) and `engine.ts` and `loops.ts` (ongoing).
 import type { Car, SimEvent } from "../types";
-import { createMix, type Listener, type Mix } from "./mix";
+import { createMix, type Listener, type Mix, type Wailing } from "./mix";
 
 export interface Sound {
   /** Call from the same button press that starts or resumes the game. */
@@ -13,6 +13,8 @@ export interface Sound {
   update(car: Car, throttle: number): void;
   /** Call once a frame with `world.events` and where you are listening from. */
   play(events: readonly SimEvent[], listener: Listener): void;
+  /** Call once a frame with the cops whose sirens are going. */
+  sirens(cops: readonly Wailing[], listener: Listener): void;
 }
 
 export function createSound(): Sound {
@@ -36,6 +38,9 @@ export function createSound(): Sound {
     },
     play(events, listener) {
       mix?.play(events, listener);
+    },
+    sirens(cops, listener) {
+      mix?.sirens(cops, listener);
     },
   };
 }

@@ -8,6 +8,28 @@ export interface Voice<State> {
   stop(at: number): void;
 }
 
+/** A gentle two-note "wee-oo": a rounded tone that slides between its notes. `near` is 0 (out of earshot) to 1. */
+export function startSiren(ctx: BaseAudioContext, dest: AudioNode): Voice<number> {
+  const start = ctx.currentTime;
+  const out = level(ctx, 0);
+  const tone = ctx.createOscillator();
+  tone.type = "triangle";
+  tone.frequency.value = SOUND.sirenHigh;
+  tone.connect(filter(ctx, "lowpass", 900)).connect(out).connect(dest);
+  tone.start(start);
+  return {
+    update(near, at) {
+      const high = Math.floor(at / SOUND.sirenSwap) % 2 === 0;
+      tone.frequency.setTargetAtTime(high ? SOUND.sirenHigh : SOUND.sirenLow, at, 0.06);
+      out.gain.setTargetAtTime(SOUND.sirenVolume * near, at, SOUND.glide * 2);
+    },
+    stop(at) {
+      out.gain.setTargetAtTime(0, at, SOUND.glide);
+      tone.stop(at + SOUND.glide * 8);
+    },
+  };
+}
+
 /** Soft tyre hiss whose pitch wanders a little. `slide` is 0 (gripping) to 1 (fully sideways). */
 export function startDrift(ctx: BaseAudioContext, dest: AudioNode): Voice<number> {
   const start = ctx.currentTime;

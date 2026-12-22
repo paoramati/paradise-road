@@ -23,21 +23,21 @@ export function endChase(world: World, player: number) {
   }
 }
 
-/** Metres a cop would have to drive to reach a car. */
-function drive(world: World, cop: Car, to: Car): number {
+/** Metres a cop would have to drive to reach a place. */
+function drive(world: World, cop: Car, to: Vec): number {
   const from = nearestRoadSpot(world.map, cop.x, cop.y);
   const route = findRoute(world.map, from, nearestRoadSpot(world.map, to.x, to.y));
   return route ? route.length * ROUTE_STEP + Math.hypot(from.x - cop.x, from.y - cop.y) : Infinity;
 }
 
-/** The nearest cop by road that is free to come. */
-function nearestCop(world: World, car: Car): number | null {
+/** The cop, free to come, that is nearest by road to a place. */
+function nearestCop(world: World, to: Vec): number | null {
   let best: number | null = null;
   let gap = Infinity;
   for (const [i, mind] of world.minds) {
     const cop = world.cars[i];
     if (cop.away || mind.job !== null) continue;
-    const d = drive(world, cop, car);
+    const d = drive(world, cop, to);
     if (d < gap) [best, gap] = [i, d];
   }
   return best;
@@ -52,18 +52,18 @@ function take(world: World, index: number, player: number) {
 /** Have as many cops on the job as the heat calls for, swapping one that is hopelessly far behind for a nearer one. */
 function callCops(world: World, player: number) {
   const car = world.cars[player];
+  const { seen } = car.chase; // all anyone knows about where to go
   const on = chasers(world, player);
   for (let n = on.length; n < CHASE.cops[heatLevel(car)]; n++) {
-    const next = nearestCop(world, car);
+    const next = nearestCop(world, seen);
     if (next === null) return;
     take(world, next, player);
   }
-  const { seen } = car.chase;
   for (const i of on) {
     const cop = world.cars[i];
     if (world.minds.get(i)!.sees || Math.hypot(cop.x - seen.x, cop.y - seen.y) <= CHASE.lostBy) continue;
-    const next = nearestCop(world, car);
-    if (next === null || drive(world, world.cars[next], car) >= drive(world, cop, car)) continue;
+    const next = nearestCop(world, seen);
+    if (next === null || drive(world, world.cars[next], seen) >= drive(world, cop, seen)) continue;
     world.minds.get(i)!.job = null;
     world.minds.get(i)!.route = [];
     take(world, next, player);
@@ -156,7 +156,9 @@ export function chaseStep(world: World, player: number, dt: number) {
 
   if (!chase.found) {
     chase.waited += dt;
-    if (chase.waited >= CHASE.answerSeconds) endChase(world, player); // nobody came: forget it
+    // Nobody came: forget it. One who is nearly there is given as long again.
+    const coming = chasers(world, player).some((i) => Math.hypot(world.cars[i].x - car.x, world.cars[i].y - car.y) < CHASE.nearlyThere);
+    if (chase.waited >= CHASE.answerSeconds * (coming ? 2 : 1)) endChase(world, player);
     return;
   }
   if (seeing) return;
