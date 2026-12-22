@@ -4,6 +4,7 @@
 import { CAR_PARKS, LANES, LIGHTS, ROADWORKS, ROUNDABOUTS, WIDE_STRETCHES, ZEBRAS, alphaPoint, u } from "../data/map";
 import { COLOURS } from "../data/tuning";
 import { Grid } from "../sim/grid";
+import { checkpoints } from "../sim/laps";
 import { pastEdge } from "../sim/map";
 import { Path, type Spot } from "../sim/path";
 import { lanesFor } from "../sim/roads";
@@ -230,6 +231,20 @@ export function paintMarkings(map: GameMap): Mark[] {
           }
         }
       }
+
+  // The start line: three rows of chequers, right across the road.
+  const start = checkpoints(map)[0];
+  if (start) {
+    const square = 1.6;
+    const across = Math.floor((start.half - 0.3) / square);
+    for (let row = 0; row < 3; row++)
+      for (let k = -across; k < across; k++) {
+        const on = (row - 1.5) * square;
+        const right = k * square;
+        add((row + k) % 2 ? COLOURS.startLine : WHITE, 0,
+          ...beside(start, right, on), ...beside(start, right + square, on), ...beside(start, right + square, on + square), ...beside(start, right, on + square));
+      }
+  }
 
   // A mini roundabout is only paint: a white middle to drive over, and arrows round it.
   for (const r of ROUNDABOUTS) {

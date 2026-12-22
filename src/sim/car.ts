@@ -3,7 +3,7 @@ import { TUNING } from "../data/tuning";
 import type { Car, Controls, GameMap } from "../types";
 
 export function createCar(x: number, y: number, heading: number): Car {
-  return { x, y, heading, vx: 0, vy: 0, boostMeter: 0.5, boostLevel: 0, drifting: false, driftLevel: 0, boosting: false, boostLocked: false };
+  return { x, y, heading, vx: 0, vy: 0, boostMeter: 0.5, boostLevel: 0, drifting: false, driftLevel: 0, boosting: false, boostLocked: false, lap: null };
 }
 
 export function stepCar(car: Car, c: Controls, map: GameMap, dt: number) {

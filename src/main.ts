@@ -13,6 +13,7 @@ import { recordSmashes } from "./render/smashes";
 import { renderTopDown } from "./render/topdown";
 import { advance } from "./sim/world";
 import { listenForMenu, ui } from "./ui/hud";
+import { recordLaps } from "./ui/laps";
 
 const mini = $<HTMLCanvasElement>("minimap").getContext("2d")!;
 const sound = createSound();
@@ -54,6 +55,7 @@ function loop(now: number) {
     advance(game.world, [input.controls], dt);
     recordSkids(game.skids, game.world);
     recordSmashes(game.smashes, game.world);
+    recordLaps(game);
     const zoomTarget = currentView() === "close" ? TUNING.closeZoom : TUNING.farZoom;
     game.cameras.forEach((cam) => updateCamera(cam, game.world, dt, { width: W, height: H }, zoomTarget));
 

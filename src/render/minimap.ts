@@ -1,5 +1,6 @@
 // A small map of the island: the roads, and the car with its nose showing which way it faces.
 import { COLOURS } from "../data/tuning";
+import { checkpoints } from "../sim/laps";
 import type { GameMap, Road, World } from "../types";
 
 export const MINIMAP_WIDTH = 220;
@@ -56,6 +57,19 @@ export function paintIslandMap(cx: CanvasRenderingContext2D, map: GameMap) {
       cx.fillRect(x(p.x), y(p.y), (q.x - p.x) * scale, (q.y - p.y) * scale);
     }
   roads(0, (r) => (r.surface === "gravel" ? COLOURS.gravel : COLOURS.road), order);
+
+  // The start line: a chequered bar across Alpha Road, longer than the road is wide so it can be seen.
+  const start = checkpoints(map)[0];
+  if (start)
+    for (let row = 0; row < 2; row++)
+      for (let k = -3; k < 3; k++) {
+        cx.save();
+        cx.translate(x(start.x), y(start.y));
+        cx.rotate(Math.atan2(start.dy, start.dx));
+        cx.fillStyle = (row + k) % 2 ? COLOURS.startLine : COLOURS.roadEdge;
+        cx.fillRect((row - 1) * 2.5, k * 2.5, 2.5, 2.5);
+        cx.restore();
+      }
 }
 
 const weight = (r: Road) => (r.kind === "alpha" ? 3 : r.kind === "lane" ? 0 : r.surface === "gravel" ? 1 : 2);

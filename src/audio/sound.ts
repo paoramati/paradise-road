@@ -152,7 +152,7 @@ export function createSound(): Sound {
       if (!ctx) return;
       for (const e of events) {
         if (e.type === "crash") crashThump(ctx, master, e.strength);
-        else smashCrack(ctx, master, e.strength);
+        else if (e.type === "smash") smashCrack(ctx, master, e.strength);
       }
     },
   };

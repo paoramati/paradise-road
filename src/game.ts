@@ -1,9 +1,11 @@
 // What is happening right now: the world, a camera per car, and whether we are playing.
 import { createCamera } from "./camera/camera";
+import { loadBestLap } from "./core/save";
 import { createSkids, type Skids } from "./render/skids";
 import { createSmashes, type Smashes } from "./render/smashes";
 import { createWorld } from "./sim/world";
 import type { Camera, World } from "./types";
+import type { Notice } from "./ui/laps";
 
 export interface Game {
   started: boolean; // false until Play is pressed the first time
@@ -13,14 +15,16 @@ export interface Game {
   cameras: Camera[]; // one per car, same order
   skids: Skids; // marks on the ground (a picture only, never read by the simulation)
   smashes: Smashes; // broken pieces on the ground (a picture only, never read by the simulation)
+  bestLap: number | null; // seconds; kept between visits
+  notice: Notice | null; // the message on screen, if any
 }
 
-function fresh(): Pick<Game, "world" | "cameras" | "skids" | "smashes"> {
+function fresh(): Pick<Game, "world" | "cameras" | "skids" | "smashes" | "notice"> {
   const world = createWorld();
-  return { world, cameras: world.cars.map((_, i) => createCamera(world, i)), skids: createSkids(), smashes: createSmashes() };
+  return { world, cameras: world.cars.map((_, i) => createCamera(world, i)), skids: createSkids(), smashes: createSmashes(), notice: null };
 }
 
-export const game: Game = { started: false, playing: false, viewPresses: 0, ...fresh() };
+export const game: Game = { started: false, playing: false, viewPresses: 0, bestLap: loadBestLap(), ...fresh() };
 
 export function startGame() {
   Object.assign(game, fresh(), { started: true, playing: true, viewPresses: 0 });

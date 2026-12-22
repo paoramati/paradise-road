@@ -22,6 +22,14 @@ export interface Car {
   drifting: boolean; // moving and sliding sideways while drift is held
   boosting: boolean; // boost is held and the meter has some left
   boostLocked: boolean; // ran dry while boost was held: let go of boost to use it again
+  lap: Lap | null; // the timed lap of Alpha Road it is on, if any
+}
+
+/** A lap under way. It counts once every checkpoint has been passed in order. */
+export interface Lap {
+  way: 1 | -1; // 1 goes round clockwise on the screen, -1 anticlockwise
+  passed: number; // how many checkpoints since the start line
+  startedAt: number; // world time when it crossed the start line
 }
 
 export type Surface = "road" | "gravel" | "grass" | "ocean";
@@ -144,6 +152,12 @@ export type SimEvent =
       y: number;
       dx: number; // which way the car was going (a unit vector)
       dy: number;
+    }
+  | {
+      type: "lap"; // crossed the start line, or missed a checkpoint
+      car: number;
+      what: "start" | "finish" | "void";
+      time: number; // seconds since the lap started
     };
 
 export interface World {

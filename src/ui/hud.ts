@@ -1,6 +1,7 @@
 // The numbers over the game, and the title and pause screen.
 import { $ } from "../core/canvas";
 import { currentView, game } from "../game";
+import { lapTime } from "./laps";
 
 export function listenForMenu(onPlay: () => void) {
   $("play").addEventListener("click", () => {
@@ -20,6 +21,12 @@ export function ui() {
   boost.classList.toggle("on", car.boosting);
   boost.classList.toggle("low", !car.boosting && meter < 0.12);
   boost.classList.toggle("full", !car.boosting && meter >= 0.99);
+  $("laptime").textContent = car.lap ? lapTime(game.world.time - car.lap.startedAt) : "-";
+  $("best").textContent = game.bestLap === null ? "-" : lapTime(game.bestLap);
+  const said = game.notice?.text ?? "";
+  // Only when it changes, so a screen reader says it once.
+  if ($("notice").textContent !== said) $("notice").textContent = said;
+  $("notice").classList.toggle("best", game.notice?.best ?? false);
   $("hud").dataset.viewPresses = String(game.viewPresses);
   $("hud").dataset.view = currentView();
   $("hud").dataset.zoom = game.cameras[0].zoom.toFixed(3);
