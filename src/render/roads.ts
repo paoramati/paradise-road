@@ -45,7 +45,7 @@ export function drawRoads(v: View) {
     cx.fill();
   };
   areas(near.filter((a) => a.kind === "garden"), COLOURS.grassDark, COLOURS.kerb);
-  const carParks = near.filter((a) => a.kind === "carpark");
+  const carParks = near.filter((a) => a.kind !== "garden");
 
   // Every piece goes into one path, so a road of many widths costs no more to draw.
   const surface = (list: RoadSegment[], grow: number, colour: string) => {

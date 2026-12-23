@@ -10,6 +10,7 @@ import {
   JUNCTIONS,
   LANES,
   LAY_BYS,
+  PAINT_SHOP,
   ROUNDABOUTS,
   SLIP_ROADS,
   WIDE_STRETCHES,
@@ -241,6 +242,8 @@ export function buildAreas(): Area[] {
   const edge = BOULEVARD.offset - BOULEVARD.half;
   for (const [x0, x1] of boulevardStrips())
     areas.push({ kind: "garden", name: "Paradise Boulevard", poly: box(x0, BOULEVARD.y - edge, x1, BOULEVARD.y + edge) });
+  const { name, x, from, to, way } = PAINT_SHOP;
+  areas.push({ kind: "drive", name, poly: box(x - way / 2, from, x + way / 2, to) });
   return areas;
 }
 

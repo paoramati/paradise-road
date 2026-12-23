@@ -1,6 +1,7 @@
 // What is happening right now: the world, a camera per player, and whether we are playing.
 import { createCamera } from "./camera/camera";
 import { loadBestLap, loadCops, saveCops } from "./core/save";
+import { createPaintSplashes, type PaintSplash } from "./render/paintshop";
 import { createSkids, type Skids } from "./render/skids";
 import { createSmashes, type Smashes } from "./render/smashes";
 import { createSplashes, type Splash } from "./render/splashes";
@@ -17,16 +18,17 @@ export interface Game {
   skids: Skids; // marks on the ground (a picture only, never read by the simulation)
   smashes: Smashes; // broken pieces on the ground (a picture only, never read by the simulation)
   splashes: Splash[]; // cops in the sea (a picture only, never read by the simulation)
+  paints: PaintSplash[]; // splashes of new paint (a picture only, never read by the simulation)
   bestLap: number | null; // seconds; kept between visits
   cops: boolean; // the switch on the title screen; kept between visits
   notice: Notice | null; // the message on screen, if any
 }
 
-function fresh(cops: boolean): Pick<Game, "world" | "cameras" | "skids" | "smashes" | "splashes" | "notice"> {
+function fresh(cops: boolean): Pick<Game, "world" | "cameras" | "skids" | "smashes" | "splashes" | "paints" | "notice"> {
   const world = createWorld({ cops, heat: cops });
   // A camera for each player. Players come first in the car list, so camera i follows car i.
   const cameras = world.cars.filter((c) => c.role === "player").map((_, i) => createCamera(world, i));
-  return { world, cameras, skids: createSkids(), smashes: createSmashes(), splashes: createSplashes(), notice: null };
+  return { world, cameras, skids: createSkids(), smashes: createSmashes(), splashes: createSplashes(), paints: createPaintSplashes(), notice: null };
 }
 
 const cops = loadCops();

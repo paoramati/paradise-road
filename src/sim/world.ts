@@ -11,6 +11,7 @@ import { crashStep } from "./crash";
 import { heatStep } from "./heat";
 import { lapStep } from "./laps";
 import { createMap } from "./map";
+import { paintStep } from "./paint";
 import { seeded } from "./rng";
 
 /** The simulation always moves in steps this long, whatever the frame rate. */
@@ -60,6 +61,7 @@ export function advance(world: World, controls: Controls[], dt: number) {
         heatStep(world, i, first, FIXED_STEP);
         chaseStep(world, i, FIXED_STEP);
       }
+      paintStep(world, i); // with cops off too
       lapStep(world, i, from, FIXED_STEP);
     });
     replaceCops(world);

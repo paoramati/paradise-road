@@ -1,7 +1,7 @@
 // Buildings, trees, fences, cones, bushes and Alpha Road's barrier. All of it comes from
 // a fixed seed, so the island is the same every run. Nothing is placed on a road, apart from
 // cones put there on purpose: the roadworks and the ring in a car park.
-import { BOULEVARD, CAR_PARKS, CITY, SCENERY, U_TURNS, JUNCTIONS, alphaPoint, u } from "../data/map";
+import { BOULEVARD, CAR_PARKS, CITY, PAINT_MIDDLE, PAINT_SHOP, SCENERY, U_TURNS, JUNCTIONS, alphaPoint, u } from "../data/map";
 import type { MapObject, ObjectKind, Region, Road, Shape } from "../types";
 import { boundsOf, sampleShape } from "./geometry";
 import { Grid } from "./grid";
@@ -225,7 +225,34 @@ export function generateScenery(t: Terrain): MapObject[] {
     if (made) n--;
   }
 
-  return [...grid.items];
+  return addPaintShop(grid.items);
+}
+
+/**
+ * Clear the paint shop's plot and stand its walls up. It is done last, on the finished island, so
+ * that putting the shop somewhere never shuffles what stands anywhere else.
+ */
+function addPaintShop(made: readonly MapObject[]): MapObject[] {
+  const { x, from, to, way, length, wall } = PAINT_SHOP;
+  const half = way / 2 + wall;
+  const building = (x0: number, x1: number, y0: number, y1: number, variant: number): MapObject => {
+    const shape: Shape = { kind: "box", x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
+    return { id: 0, kind: "building", solid: true, shape, bounds: boundsOf(shape), variant };
+  };
+  const out = made.flatMap((o) => {
+    const b = o.bounds;
+    if (b.x1 <= x - half || b.x0 >= x + half || b.y1 <= from || b.y0 >= to) return [o];
+    if (o.kind !== "building") return [];
+    // A building in the way keeps whatever is left of it either side.
+    const sides = [[b.x0, x - half], [x + half, b.x1]].filter(([x0, x1]) => x1 - x0 >= 8);
+    return sides.map(([x0, x1]) => building(x0, x1, b.y0, b.y1, o.variant));
+  });
+  for (const side of [-1, 1]) {
+    const inner = x + (side * way) / 2;
+    const outer = x + side * half;
+    out.push(building(Math.min(inner, outer), Math.max(inner, outer), PAINT_MIDDLE - length / 2, PAINT_MIDDLE + length / 2, 4));
+  }
+  return out.map((o, id) => ({ ...o, id }));
 }
 
 const pt = ([x, y]: [number, number]) => ({ x, y });

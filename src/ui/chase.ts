@@ -1,6 +1,6 @@
 // What is said about a chase: the words by the siren lights, and the message on getting away.
 import { $ } from "../core/canvas";
-import { TUNING } from "../data/tuning";
+import { PAINT, TUNING } from "../data/tuning";
 import type { Patch } from "../render/arrows";
 import type { Chase, World } from "../types";
 import type { Notice } from "./laps";
@@ -16,9 +16,12 @@ export function showChase(chase: Chase) {
 
 /** Call once a frame, after the world has advanced (and after the laps have had their say). */
 export function recordChase(game: { world: World; notice: Notice | null }) {
-  for (const e of game.world.events)
-    if (e.type === "escaped" && e.car === 0 && !game.notice?.best)
-      game.notice = { text: "You got away!", best: false, until: game.world.time + TUNING.noticeSeconds };
+  for (const e of game.world.events) {
+    let text = "";
+    if (e.type === "escaped" && e.car === 0) text = "You got away!";
+    if (e.type === "paint" && e.car === 0 && e.outcome !== "plain") text = PAINT[e.outcome]; // just repainting is no news
+    if (text && !game.notice?.best) game.notice = { text, best: false, until: game.world.time + TUNING.noticeSeconds };
+  }
 }
 
 /** Everything lying over the game, in the picture's own pixels, so that arrows can keep off it. */

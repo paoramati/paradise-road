@@ -185,6 +185,13 @@ export const CAR_PARKS: { name: string; box: [number, number, number, number]; c
   { name: "Lookout Point", box: [840, 120, 930, 190] },
 ];
 
+// TWEAK ME: the paint shop. A drive-through from Market Street to Canal Street: `x` is the middle of
+// its lane, `from` and `to` are the two streets, and `way` is how wide the lane is. The shop itself is
+// `length` long, half way down, with a `wall` each side. All but x, from and to are in real metres.
+export const PAINT_SHOP = { name: "Splat! Paint Shop", x: sc(-110), from: sc(150), to: sc(300), way: 10, length: 22, wall: 6 };
+/** Half way down, where the paint is. */
+export const PAINT_MIDDLE = (PAINT_SHOP.from + PAINT_SHOP.to) / 2;
+
 // TWEAK ME: roundabouts. Any road drawn through a solid one stops at its edge by itself.
 // `r` is the radius of the middle of the ring road. A painted one can be driven straight over.
 export interface RoundaboutPlan {

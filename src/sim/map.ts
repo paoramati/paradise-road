@@ -107,6 +107,7 @@ export function buildMap(): GameMap {
 
   const areas = buildAreas();
   const carParks = areas.filter((a) => a.kind === "carpark");
+  const tarmac = areas.filter((a) => a.kind !== "garden"); // car parks, and the paint shop's drive
 
   const pieces = new Grid<Piece>();
   for (const road of roads)
@@ -154,7 +155,7 @@ export function buildMap(): GameMap {
           if (s.surface === "road") return "road";
           found = "gravel";
         }
-      if (carParks.some((a) => insidePolygon(x, y, a.poly))) return "road";
+      if (tarmac.some((a) => insidePolygon(x, y, a.poly))) return "road";
       return found;
     },
     regionAt,
